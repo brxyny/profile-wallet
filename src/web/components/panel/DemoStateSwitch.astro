@@ -1,0 +1,74 @@
+---
+// Conmutador de estados de la maqueta (B-03): permite revisar vacío, carga y error de cada pantalla.
+// Solo existe con DEMO_MODE=true; en la fase C desaparece.
+import { config } from '../../../platform/config.ts';
+import { t } from '../../../platform/i18n.ts';
+import { type ScreenState, stateParam } from './state.ts';
+
+interface Props {
+  current: ScreenState;
+  /** Estados que ofrece la pantalla, además de "normal". */
+  states?: ScreenState[];
+  /** Claves de i18n propias para variantes extra (p. ej. { borrador: 'panel.resumen.states.draft' }). */
+  labels?: Record<string, string>;
+}
+const { current, states = ['empty', 'loading', 'error'], labels = {} } = Astro.props;
+const all: ScreenState[] = ['ok', ...states];
+const label = (s: ScreenState) => (labels[s] ? t(labels[s]) : t(`panel.demoStates.${s}`));
+const href = (s: ScreenState) => {
+  const p = stateParam(s);
+  return p ? `${Astro.url.pathname}?estado=${p}` : Astro.url.pathname;
+};
+---
+{
+  config().demoMode && !Astro.locals.session && (
+    <nav class="dss" aria-label={t('panel.demoStates.label')}>
+      <span class="badge badge--demo">{t('panel.demoStates.title')}</span>
+      <ul>
+        {all.map((s) => (
+          <li>
+            <a href={href(s)} aria-current={s === current ? 'true' : undefined}>
+              {label(s)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+<style>
+  .dss {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+    padding: var(--space-2) var(--space-3);
+    border: 1px dashed color-mix(in srgb, var(--demo) 45%, transparent);
+    border-radius: var(--radius-md);
+    font-size: var(--text-xs);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    list-style: none;
+    padding: 0;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    color: var(--demo);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a[aria-current='true'] {
+    background: var(--demo-soft);
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+</style>

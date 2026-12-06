@@ -1,0 +1,15 @@
+---
+import { t } from '../../../platform/i18n.ts';
+// Páginas de estado a las que Fastify reescribe /c/{code} desconocidos o retirados (ADR-0006).
+import StatePage from '../../components/site/StatePage.astro';
+import { MISSING_CACHE } from '../../lib/public-profile.ts';
+
+const status = Astro.params.code === '410' ? 410 : 404;
+Astro.response.status = status;
+Astro.response.headers.set('cache-control', MISSING_CACHE);
+---
+<StatePage
+  status={status}
+  title={status === 410 ? t('profile.state.goneTitle') : t('profile.state.notFoundTitle')}
+  body={status === 410 ? t('profile.state.goneBody') : t('profile.state.notFoundBody')}
+/>

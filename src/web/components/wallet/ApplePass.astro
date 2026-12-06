@@ -1,0 +1,99 @@
+---
+// Maqueta visual del pase Apple Wallet tipo `generic` (docs/06-wallet.md §3). Frente y reverso.
+// Aproximación de la composición nativa observada en iOS, incluida la foto `thumbnail` opcional.
+import type { PublicProfile } from '../../../modules/profiles/types.ts';
+import type { AvatarShape } from '../../../modules/profiles/catalog.ts';
+import { qrSvg } from '../../../modules/share/qr.ts';
+import type { PassModel } from '../../../modules/wallet/model.ts';
+import { t } from '../../../platform/i18n.ts';
+import './wallet.css';
+
+interface Props {
+  model: PassModel;
+  side?: 'front' | 'back';
+  size?: 'md' | 'sm';
+  photo?: PublicProfile['avatar'];
+  photoShape?: AvatarShape;
+  photoVisible?: boolean;
+  preview?: boolean;
+}
+const { model, side = 'front', size = 'md', photo, photoShape = 'circle', photoVisible = true, preview = false } = Astro.props;
+const { apple, colors } = model;
+const qr = model.qrMessage ? await qrSvg(model.qrMessage) : null;
+const style = `--pass-bg:${colors.bg};--pass-fg:${colors.fg};--pass-label:${colors.label}`;
+---
+<article
+  class:list={['wp-apple', `wp--${size}`, { 'wp--revoked': model.revoked, 'wp-apple--back': side === 'back' }]}
+  style={style}
+  aria-label={t(side === 'front' ? 'wallet.design.appleFrontLabel' : 'wallet.design.appleBackLabel', {
+    desc: apple.description,
+  })}
+>
+  {
+    side === 'front' ? (
+      <>
+        <header class="wp-apple__top">
+          <svg class="wp-apple__brand" viewBox="0 0 32 24" aria-hidden="true" width="32" height="24">
+            <path d="M3 3h20l6 6v12H3z" fill="#fff" />
+            <path d="M23 3v6h6z" fill="#fff" opacity=".85" />
+            <rect x="7" y="13" width="10" height="2.2" rx="1.1" fill="#000" opacity=".33" />
+            <rect x="7" y="17" width="6" height="2.2" rx="1.1" fill="#000" opacity=".23" />
+          </svg>
+          <span class="wp-apple__logotext">{model.appName}</span>
+          {preview && <span class="wp-apple__preview">{t('wallet.pass.previewBadge')}</span>}
+        </header>
+        <div class="wp-apple__primary">
+          <div class="wp-apple__name-fields">{apple.primary.map((f) => (
+            <div class="wp-field">
+              {f.label && <span class="wp-field__label">{f.label}</span>}
+              <span class="wp-field__value wp-field__value--xl">{f.value}</span>
+            </div>
+          ))}</div>
+          {photo && !model.revoked && <img class:list={['wp-apple__thumbnail', `wp-photo--${photoShape}`]} src={photo.src} alt="" data-wallet-photo hidden={!photoVisible} />}
+        </div>
+        {apple.secondary.length > 0 && (
+          <div class="wp-apple__row">
+            {apple.secondary.map((f) => (
+              <div class="wp-field">
+                {f.label && <span class="wp-field__label">{f.label}</span>}
+                <span class="wp-field__value">{f.value}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {apple.auxiliary.length > 0 && (
+          <div class="wp-apple__row">
+            {apple.auxiliary.map((f) => (
+              <div class="wp-field">
+                <span class="wp-field__label">{f.label}</span>
+                <span class="wp-field__value">{f.value}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <div class="wp-apple__barcode">
+          {qr ? (
+            <div class="wp-qr">
+              <Fragment set:html={qr.replace('<svg ', `<svg aria-label="${t('wallet.design.qrLabel', { url: model.qrAltText })}" `)} />
+              <span class="wp-qr__alt">{model.qrAltText}</span>
+            </div>
+          ) : (
+            <p class="wp-void">{t('wallet.pass.noQr')}</p>
+          )}
+        </div>
+      </>
+    ) : (
+      <div class="wp-apple__back">
+        <p class="wp-back__hint">{t('wallet.design.backHint')}</p>
+        <dl>
+          {apple.back.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )
+  }
+</article>

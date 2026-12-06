@@ -1,0 +1,24 @@
+---
+import { DEMO_OWNER_SLUG, DEMO_PROFILES } from '../../../demo/profiles.ts';
+import { t } from '../../../platform/i18n.ts';
+import LinksEditor from '../../components/panel/LinksEditor.tsx';
+// Panel · Enlaces (CA-05, CA-14). Con sesión real, los enlaces de la base (incluidos los ocultos).
+import PanelPage from '../../components/panel/PanelPage.astro';
+import ScreenStates from '../../components/panel/ScreenStates.astro';
+import { screenState } from '../../components/panel/state.ts';
+import { isLive } from '../../lib/owner.ts';
+
+const live = isLive(Astro.locals);
+const state = screenState(Astro.url, [], live);
+const p = DEMO_PROFILES.find((x) => x.slug === DEMO_OWNER_SLUG)!;
+// "Vacío" se muestra con la propia isla sin enlaces, para que el botón de agregar funcione.
+const initial = live
+  ? await Astro.locals.services!.profiles!.listLinks(Astro.locals.session!.userId)
+  : state === 'empty'
+    ? []
+    : p.links.map((l) => ({ ...l, visible: true }));
+---
+<PanelPage title={t('panel.enlaces.title')} lead={t('panel.enlaces.lead')} section="enlaces" state={state}>
+  <ScreenStates state={state === 'empty' ? 'ok' : state} rows={4} />
+  {(state === 'ok' || state === 'empty') && <LinksEditor client:load initial={initial} live={live} />}
+</PanelPage>

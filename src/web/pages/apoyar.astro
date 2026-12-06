@@ -1,0 +1,36 @@
+---
+import { config } from '../../platform/config.ts';
+import { t } from '../../platform/i18n.ts';
+import Icon from '../components/ui/Icon.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const cfg = config();
+---
+<SiteLayout title={t('legal.support.title')} description={t('legal.support.lead')} narrow>
+  <div class="stack" style="--stack-gap: var(--space-8)">
+    <header class="stack" style="--stack-gap: var(--space-3)">
+      <h1>{t('legal.support.title')}</h1>
+      <p class="lead">{t('legal.support.lead')}</p>
+    </header>
+    <p>{t('legal.support.share')}</p>
+    <div class="card stack">
+      <p>{t('legal.support.invitation')}</p>
+      <a class="btn btn--ink visit" href={cfg.attributionUrl} rel="noreferrer">
+        {t('legal.support.visit')}
+        <Icon name="external" />
+      </a>
+    </div>
+  </div>
+</SiteLayout>
+<style>
+  h1 {
+    font-size: var(--text-3xl);
+  }
+  .lead {
+    font-size: var(--text-lg);
+    color: var(--ink-2);
+  }
+  .visit {
+    justify-self: start;
+  }
+</style>

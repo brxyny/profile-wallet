@@ -1,0 +1,65 @@
+---
+import { config } from '../../platform/config.ts';
+import { t } from '../../platform/i18n.ts';
+import ProfileDialogs from '../components/profile/ProfileDialogs.astro';
+import ProfileView from '../components/profile/ProfileView.astro';
+import StatePage from '../components/site/StatePage.astro';
+// Perfil público /{slug} (P-02). HTML idéntico para todo visitante: no se lee la sesión (ADR-0007).
+import Base from '../layouts/Base.astro';
+import { MISSING_CACHE, PROFILE_CACHE, resolveSlug } from '../lib/public-profile.ts';
+import { examplePath, exampleProfile } from '../lib/example-profile.ts';
+
+const res = await resolveSlug(Astro.params.slug ?? '', Astro.locals);
+// Compatibilidad con los antiguos enlaces de portada. Nunca ocupar un slug reservado,
+// privado, eliminado o reclamado por una persona real; el redirect no se cachea.
+const oldSample = exampleProfile(Astro.params.slug ?? '');
+if (res.kind === 'not_found' && oldSample && Astro.locals.services?.profiles &&
+    (await Astro.locals.services.profiles.slugAvailability(oldSample.slug)).available) {
+  return new Response(null, { status: 302, headers: { location: examplePath(oldSample.slug), 'cache-control': 'private, no-store' } });
+}
+if (res.kind === 'redirect') {
+  return new Response(null, {
+    status: 301,
+    headers: { location: res.to, 'cache-control': 'public, max-age=3600, s-maxage=300' },
+  });
+}
+const cfg = config();
+let status: 404 | 410 | undefined;
+if (res.kind === 'gone') status = 410;
+if (res.kind === 'not_found') status = 404;
+if (status) {
+  Astro.response.status = status;
+  Astro.response.headers.set('cache-control', MISSING_CACHE);
+}
+const profile = res.kind === 'profile' ? res.profile : null;
+if (profile) {
+  Astro.response.headers.set('cache-control', PROFILE_CACHE);
+  Astro.response.headers.set('cache-tag', `p-${profile.id}`);
+}
+const description = profile
+  ? [profile.headline, profile.organization, profile.locationText].filter(Boolean).join(' · ')
+  : undefined;
+---
+{
+  profile ? (
+    <Base
+      title={profile.displayName}
+      description={description}
+      index={profile.indexable}
+      theme={profile.theme.mode}
+      canonical={`${cfg.publicBaseUrl}/${profile.slug}`}
+      ogType="profile"
+    >
+      <main id="main">
+        <ProfileView profile={profile} />
+      </main>
+      <ProfileDialogs profile={profile} />
+    </Base>
+  ) : (
+    <StatePage
+      status={status!}
+      title={status === 410 ? t('profile.state.goneTitle') : t('profile.state.notFoundTitle')}
+      body={status === 410 ? t('profile.state.goneBody') : t('profile.state.notFoundBody')}
+    />
+  )
+}

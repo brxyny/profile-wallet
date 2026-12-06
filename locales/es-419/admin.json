@@ -1,0 +1,93 @@
+{
+  "shell": {
+    "role": "Moderación",
+    "navLabel": "Administración",
+    "reauth": "Solo para moderadores. Cada acción queda registrada; pediremos tu código otra vez si pasó un rato."
+  },
+  "nav": { "reportes": "Reportes", "perfiles": "Perfiles", "slugs": "Slugs reservados", "usage": "Uso y costos" },
+  "reports": {
+    "title": "Reportes",
+    "lead": "Revisa primero suplantación y fraude. Objetivo: menos de 24 h hábiles.",
+    "filterLabel": "Filtrar reportes",
+    "status": { "open": "Abiertos", "actioned": "Con acción", "dismissed": "Descartados" },
+    "empty": {
+      "open": "No hay reportes abiertos",
+      "actioned": "Aún no hay reportes con acción",
+      "dismissed": "Aún no hay reportes descartados"
+    },
+    "emptyBody": "Cuando alguien reporte un perfil, aparecerá aquí.",
+    "priority": "Prioritario",
+    "activePass": "Tiene pase Wallet",
+    "anonymous": "Anónimo",
+    "fields": { "profile": "Perfil", "details": "Detalles", "reporter": "Quién reporta", "note": "Nota interna" },
+    "view": "Ver perfil",
+    "dismiss": "Descartar",
+    "suspend": "Suspender perfil",
+    "dismissTitle": "Descartar reporte",
+    "dismissBody": "El perfil /{slug} seguirá publicado.",
+    "suspendTitle": "Suspender perfil",
+    "suspendBody": "/{slug} responderá 404 en minutos, se revocarán sus pases Wallet y avisaremos a su dueño con la vía de apelación.",
+    "noteHint": "Se guarda en el registro de auditoría. No escribas datos personales.",
+    "dismissed": "Reporte sobre /{slug} descartado",
+    "suspended": "/{slug} suspendido"
+  },
+  "profiles": {
+    "title": "Perfiles",
+    "lead": "Busca un perfil para suspenderlo o restaurarlo.",
+    "search": "Buscar por nombre o dirección",
+    "results_one": "{count} resultado",
+    "results_other": "{count} resultados",
+    "noResults": "Ningún perfil coincide con la búsqueda.",
+    "meta_one": "Creado el {date} · {count} reporte",
+    "meta_other": "Creado el {date} · {count} reportes",
+    "suspend": "Suspender",
+    "restore": "Restaurar",
+    "suspendTitle": "Suspender perfil",
+    "suspendBody": "/{slug} dejará de verse, se purgará la caché y se revocarán sus pases Wallet.",
+    "restoreTitle": "Restaurar perfil",
+    "restoreBody": "/{slug} volverá a estar publicado. Los pases revocados no se reactivan: su dueño puede crear nuevos.",
+    "suspended": "/{slug} suspendido",
+    "restored": "/{slug} restaurado"
+  },
+  "slugs": {
+    "title": "Slugs reservados",
+    "lead": "Direcciones que nadie puede tomar. Reservar es definitivo.",
+    "newTitle": "Reservar una dirección",
+    "slug": "Dirección",
+    "reason": "Motivo",
+    "reasonHint": "Por ejemplo: reclamo de marca verificado, término institucional.",
+    "submit": "Reservar",
+    "already": "Esta dirección ya está reservada.",
+    "inUse": "/{slug} está en uso. Reservarla no se la quita a su dueño actual; para transferirla hace falta un reclamo de marca verificado.",
+    "reserved": "/{slug} reservado",
+    "listTitle_one": "{count} dirección reservada",
+    "listTitle_other": "{count} direcciones reservadas",
+    "kinds": {
+      "system": "Ruta del sistema",
+      "institutional": "Término institucional",
+      "brand": "Marca protegida",
+      "moderator": "Reservado por moderación"
+    },
+    "transferNote": "Transferir una dirección a otra cuenta solo se hace ante un reclamo de marca verificado, y queda en el registro de auditoría."
+  },
+  "usage": {
+    "title": "Uso y costos",
+    "lead": "Contadores que protegen el costo del servicio.",
+    "generated": "Datos de {when}.",
+    "units": { "mb": "{n} MB", "gb": "{n} GB" },
+    "otp": { "title": "Códigos OTP de hoy", "of": "{pct} % del tope diario de {of}" },
+    "storage": { "title": "Almacenamiento de imágenes", "of": "{pct} % de {of}" },
+    "alert80": "Se superó el 80 % del tope: revisa si hay abuso.",
+    "db": "Tamaño de la base",
+    "profiles": "Perfiles publicados",
+    "outboxPending": "Trabajos pendientes",
+    "outboxDead": "Trabajos fallidos",
+    "needsReview": "Revisar",
+    "wallet": {
+      "title": "Pases Wallet",
+      "platform": "Plataforma",
+      "issued": "Emitidos",
+      "saved": "Guardado confirmado"
+    }
+  }
+}

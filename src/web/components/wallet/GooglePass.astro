@@ -1,0 +1,83 @@
+---
+// Maqueta visual del Generic pass de Google Wallet (docs/06-wallet.md §4).
+// cardTitle → subheader → header → fila de organización/foto opcional → código.
+// Aproximación: la composición final la hace Google Wallet.
+import { qrSvg } from '../../../modules/share/qr.ts';
+import type { PublicProfile } from '../../../modules/profiles/types.ts';
+import type { PassModel } from '../../../modules/wallet/model.ts';
+import { t } from '../../../platform/i18n.ts';
+import Icon from '../ui/Icon.astro';
+import './wallet.css';
+
+interface Props {
+  model: PassModel;
+  showDetails?: boolean;
+  size?: 'md' | 'sm';
+  photo?: PublicProfile['avatar'];
+  photoVisible?: boolean;
+  preview?: boolean;
+}
+const { model, showDetails = false, size = 'md', photo, photoVisible = true, preview = false } = Astro.props;
+const { google, colors } = model;
+const qr = model.qrMessage ? await qrSvg(model.qrMessage) : null;
+const style = `--pass-bg:${colors.bg};--pass-fg:${colors.fg};--pass-label:${colors.label}`;
+---
+<div class="wp-google-wrap">
+  <article
+    class:list={['wp-google', `wp--${size}`, { 'wp--revoked': model.revoked }]}
+    style={style}
+    aria-label={t('wallet.design.googleLabel', { name: google.header })}
+  >
+    <header class="wp-google__top">
+      <span class="wp-google__title">{google.cardTitle}{preview ? ` · ${t('wallet.pass.previewBadge')}` : ''}</span>
+    </header>
+    <div class="wp-google__head">
+      {google.subheader && <span class="wp-google__sub">{google.subheader}</span>}
+      <span class="wp-google__header">{google.header}</span>
+    </div>
+    {
+      (google.textModules.length > 0 || (photo && !model.revoked)) && (
+        <div class="wp-google__fields">
+          <div class="wp-google__text">
+          {google.textModules.map((f) => (
+            <div class="wp-field">
+              {f.label && <span class="wp-field__label">{f.label}</span>}
+              <span class="wp-field__value">{f.value}</span>
+            </div>
+          ))}
+          </div>
+          {photo && !model.revoked && <img class="wp-google__photo" src={photo.src} alt="" data-wallet-photo hidden={!photoVisible} />}
+        </div>
+      )
+    }
+    <div class="wp-google__barcode">
+      {
+        qr ? (
+          <div class="wp-qr wp-qr--round">
+            <Fragment set:html={qr.replace('<svg ', `<svg aria-label="${t('wallet.design.qrLabel', { url: model.qrAltText })}" `)} />
+            <span class="wp-qr__alt">{model.qrAltText}</span>
+          </div>
+        ) : (
+          <p class="wp-void">{t('wallet.pass.noQr')}</p>
+        )
+      }
+    </div>
+  </article>
+  {
+    showDetails && (
+      <section class="wp-google__details" aria-label={t('wallet.design.googleDetails')}>
+        <p class="wp-back__hint">{t('wallet.design.googleDetails')}</p>
+        {google.links.map((l) => (
+          <p class="wp-google__link">
+            <Icon name="link" size={16} />
+            <span>
+              <strong>{l.label}</strong>
+              <span>{l.uri}</span>
+            </span>
+          </p>
+        ))}
+        <p class="small muted">{t('wallet.pass.notice', { app: model.appName })}</p>
+      </section>
+    )
+  }
+</div>

@@ -1,0 +1,84 @@
+{
+  "sample": {
+    "badge": "Perfil de ejemplo",
+    "note": "Persona ficticia creada para mostrar la plantilla {template}."
+  },
+  "actions": {
+    "saveContact": "Guardar contacto",
+    "share": "Compartir",
+    "shareTitle": "{name} · tarjeta digital",
+    "shareText": "Te comparto la tarjeta de {name}",
+    "linkCopied": "Enlace copiado",
+    "email": "Correo",
+    "call": "Llamar",
+    "whatsapp": "WhatsApp"
+  },
+  "webview": {
+    "title": "¿No se descargó el contacto?",
+    "body": "Algunas apps abren los enlaces en un navegador interno que bloquea las descargas. Toca ⋯ y elige «Abrir en el navegador»."
+  },
+  "sections": {
+    "links": "Enlaces",
+    "projects": "Proyectos",
+    "portfolio": "Portafolio",
+    "contact": "Contacto"
+  },
+  "exchange": {
+    "title": "¿Se conocieron hace poco?",
+    "body": "Comparte tus datos con {name} para que pueda escribirte. Tú decides qué enviar.",
+    "open": "Compartir mi contacto",
+    "dialogTitle": "Compartir mi contacto",
+    "recipient": "Enviarás estos datos a <strong>{name}</strong> para que pueda comunicarse contigo. Esa persona podrá guardar una copia fuera de la plataforma.",
+    "name": "Tu nombre",
+    "email": "Correo",
+    "phone": "Teléfono o WhatsApp",
+    "phoneInvalid": "Incluye el código de país, por ejemplo +51, seguido de tu número.",
+    "more": "Añadir organización o mensaje (opcional)",
+    "useAccount": "Usar los datos de mi perfil",
+    "self": "Esta es tu propia tarjeta. No necesitas enviarte tus datos.",
+    "emailOrPhone": "Escribe al menos un correo o un teléfono.",
+    "organization": "Empresa u organización",
+    "optional": "opcional",
+    "message": "Mensaje",
+    "messagePlaceholder": "Nos conocimos en…",
+    "consent": "Autorizo al operador de esta instancia a enviar los datos que indiqué a {name} para que pueda comunicarse conmigo. Consulta la <a href=\"/privacidad#intercambio-de-contactos\">Política de privacidad</a> para saber cómo retirar tu autorización o solicitar la supresión.",
+    "consentRequired": "Necesitamos tu confirmación para enviar los datos.",
+    "submit": "Enviar mis datos",
+    "privacy": "Los datos que compartes se usan para entregarlos a la persona que elegiste y atender las solicitudes relacionadas con ese envío.",
+    "successTitle": "Listo",
+    "successBody": "{name} recibió tus datos.",
+    "successAgain": "Cerrar",
+    "closed": "{name} no está recibiendo contactos por ahora."
+  },
+  "report": {
+    "link": "Reportar",
+    "title": "Reportar este perfil",
+    "intro": "Los reportes son anónimos y los revisa una persona del equipo.",
+    "reason": "Motivo",
+    "reasons": {
+      "impersonation": "Se hace pasar por otra persona u organización",
+      "fraud": "Fraude, estafa o phishing",
+      "offensive": "Contenido ofensivo o de odio",
+      "spam": "Spam o publicidad engañosa",
+      "minor": "Parece pertenecer a un menor de edad",
+      "other": "Otro motivo"
+    },
+    "details": "Detalles",
+    "submit": "Enviar reporte",
+    "done": "Gracias. Revisaremos el perfil lo antes posible."
+  },
+  "foot": {
+    "createYours": "Crea tu tarjeta gratis",
+    "privacy": "Privacidad"
+  },
+  "state": {
+    "notFoundTitle": "Esta tarjeta no existe",
+    "notFoundBody": "Revisa que el enlace esté bien escrito. Si escaneaste un QR, puede que esté incompleto.",
+    "goneTitle": "Esta tarjeta ya no está disponible",
+    "goneBody": "La persona la desactivó o eliminó su cuenta. Este enlace no volverá a usarse para otra persona.",
+    "home": "Ir al inicio"
+  },
+  "vcard": {
+    "note": "Tarjeta digital: {url}"
+  }
+}

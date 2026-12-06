@@ -1,0 +1,43 @@
+---
+import { DEMO_OWNER_PRIVATE } from '../../../demo/metrics.ts';
+import { DEMO_OWNER_SLUG, DEMO_PROFILES } from '../../../demo/profiles.ts';
+import { t } from '../../../platform/i18n.ts';
+import AppearanceEditor from '../../components/panel/AppearanceEditor.tsx';
+// Panel · Apariencia (temas, modo y forma del avatar).
+import PanelPage from '../../components/panel/PanelPage.astro';
+import ScreenStates from '../../components/panel/ScreenStates.astro';
+import { screenState } from '../../components/panel/state.ts';
+import { ownerProfile } from '../../lib/owner.ts';
+
+const real = await ownerProfile(Astro.locals);
+const state = screenState(Astro.url, [], Boolean(real));
+const demo = DEMO_PROFILES.find((x) => x.slug === DEMO_OWNER_SLUG)!;
+const p = real ?? demo;
+const links = real
+  ? (await Astro.locals.services!.profiles!.listLinks(Astro.locals.session!.userId)).filter((l) => l.visible)
+  : demo.links;
+---
+<PanelPage title={t('panel.apariencia.title')} lead={t('panel.apariencia.lead')} section="apariencia" state={state} states={['loading', 'error']}>
+  <ScreenStates state={state} rows={3} />
+  {
+    state === 'ok' && (
+      <AppearanceEditor
+        client:load
+        live={Boolean(real)}
+        profile={{
+          displayName: p.displayName,
+          headline: p.headline,
+          bio: p.bio,
+          organization: p.organization,
+          locationText: p.locationText,
+          template: p.template,
+          theme: p.theme,
+          links,
+          avatarUrl: real?.avatar?.url256 ?? null,
+          showEmail: real ? real.contact.showEmail : DEMO_OWNER_PRIVATE.showEmail,
+          acceptsContacts: real ? real.acceptsContacts : DEMO_OWNER_PRIVATE.acceptsContacts,
+        }}
+      />
+    )
+  }
+</PanelPage>

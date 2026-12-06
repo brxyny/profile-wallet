@@ -1,0 +1,219 @@
+---
+// Perfil público. Recibe SOLO la vista pública (los campos ocultos ni siquiera llegan aquí).
+// No lee la sesión ni cabeceras de la petición: el HTML es idéntico para todo visitante (ADR-0007).
+import '../../styles/profile.css';
+import { TEMPLATES } from '../../../modules/profiles/catalog.ts';
+import type { PublicLink, PublicProfile } from '../../../modules/profiles/types.ts';
+import { config } from '../../../platform/config.ts';
+import { formatPhone, t } from '../../../platform/i18n.ts';
+import { displayHost, waLink } from '../../lib/format.ts';
+import { linkIcon } from '../icons.ts';
+import Icon from '../ui/Icon.astro';
+import Avatar from './Avatar.astro';
+
+interface Props {
+  profile: PublicProfile;
+  example?: boolean;
+}
+const { profile: p, example = false } = Astro.props;
+const cfg = config();
+const tpl = TEMPLATES[p.template];
+
+const cta = p.links.filter((l) => l.kind === 'cta');
+const projects = tpl.emphasis === 'projects' ? p.links.filter((l) => l.kind === 'project') : [];
+const portfolio = tpl.emphasis === 'portfolio' ? p.links.filter((l) => l.kind === 'portfolio') : [];
+const shown = new Set([...cta, ...projects, ...portfolio].map((l) => l.id));
+const rest: PublicLink[] = p.links.filter((l) => !shown.has(l.id));
+const hasContact = Boolean(p.email || p.phoneE164);
+const name = p.displayName;
+---
+<div class="pf-page" data-preset={p.theme.preset}>
+  <article class="pf" data-profile={p.slug} data-code={p.shortCode} data-demo={cfg.demoMode || example ? 'true' : undefined}>
+    {
+      p.isSample && (
+        <p class="pf-sample badge badge--demo" title={t('profile.sample.note', { template: t(`common.templates.${p.template}`) })}>
+          {t('profile.sample.badge')}
+        </p>
+      )
+    }
+    {example && <p class="small muted" style="text-align: center">{t('profile.sample.note', { template: t(`common.templates.${p.template}`) })}</p>}
+
+    <section class="pf-card" aria-labelledby="pf-name">
+      <header class="pf-head">
+        <Avatar name={name} shape={p.theme.avatarShape} src={p.avatar} />
+        <h1 class="pf-name" id="pf-name">{name}</h1>
+        {p.headline && <p class="pf-headline">{p.headline}</p>}
+        {
+          (p.organization || p.locationText) && (
+            <p class="pf-meta">
+              {p.organization && (
+                <span>
+                  <Icon name="building" />
+                  {p.organization}
+                </span>
+              )}
+              {p.locationText && (
+                <span>
+                  <Icon name="map-pin" />
+                  {p.locationText}
+                </span>
+              )}
+            </p>
+          )
+        }
+      </header>
+
+      {p.bio && <p class="pf-bio">{p.bio}</p>}
+
+      <div class="pf-actions">
+        <a class="btn btn--primary btn--lg" href={`${example ? '/ejemplo' : ''}/${p.slug}/vcard`} data-action="vcard" download={`${p.slug}.vcf`}>
+          <Icon name="contact-save" />
+          {t('profile.actions.saveContact')}
+        </a>
+        <button
+          class="btn btn--lg btn--icon"
+          type="button"
+          data-action="share"
+          aria-label={t('profile.actions.share')}
+          data-share-title={t('profile.actions.shareTitle', { name })}
+          data-share-text={t('profile.actions.shareText', { name })}
+          data-copied={t('profile.actions.linkCopied')}
+        >
+          <Icon name="share" />
+        </button>
+      </div>
+      {p.acceptsContacts && (
+        <button class="btn btn--block" type="button" data-open="exchange" style="margin-top: var(--space-2)">
+          <Icon name="user-plus" /> {t('profile.exchange.open')}
+        </button>
+      )}
+      <div class="pf-webview alert alert--warning" data-webview-hint hidden>
+        <Icon name="alert" />
+        <div>
+          <strong>{t('profile.webview.title')}</strong>
+          {t('profile.webview.body')}
+        </div>
+      </div>
+
+      {
+        hasContact && (
+          <ul class="pf-contact" aria-label={t('profile.sections.contact')}>
+            {p.email && (
+              <li>
+                <a href={`mailto:${p.email}`} data-action="link" data-link="email">
+                  <Icon name="mail" />
+                  {t('profile.actions.email')}
+                </a>
+              </li>
+            )}
+            {p.phoneE164 && p.showPhone !== false && (
+              <li>
+                <a href={`tel:${p.phoneE164}`} data-action="link" data-link="phone" aria-label={`${t('profile.actions.call')} ${formatPhone(p.phoneE164)}`}>
+                  <Icon name="phone" />
+                  {t('profile.actions.call')}
+                </a>
+              </li>
+            )}
+            {p.phoneE164 && p.whatsapp && (
+              <li>
+                <a href={waLink(p.phoneE164)} rel="noopener nofollow" data-action="link" data-link="whatsapp">
+                  <Icon name="message" />
+                  {t('profile.actions.whatsapp')}
+                </a>
+              </li>
+            )}
+          </ul>
+        )
+      }
+    </section>
+
+    {
+      cta.length > 0 && (
+        <div class="pf-cta">
+          {cta.map((l) => (
+            <a class="btn btn--ink btn--lg btn--block" href={l.url} rel="noopener nofollow ugc" data-action="link" data-link={l.id}>
+              <span>{l.label}</span>
+              <Icon name="arrow-right" />
+            </a>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      portfolio.length > 0 && (
+        <section class="pf-section" aria-labelledby="pf-portfolio">
+          <h2 id="pf-portfolio">{t('profile.sections.portfolio')}</h2>
+          <ul class="pf-grid">
+            {portfolio.map((l) => (
+              <li>
+                <a class="pf-tile" href={l.url} rel="noopener nofollow ugc" data-action="link" data-link={l.id}>
+                  <Icon name={linkIcon(l.kind, l.platform)} />
+                  <strong>{l.label}</strong>
+                  <span>{l.description ?? displayHost(l.url)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      projects.length > 0 && (
+        <section class="pf-section" aria-labelledby="pf-projects">
+          <h2 id="pf-projects">{t('profile.sections.projects')}</h2>
+          <ul class="pf-links">
+            {projects.map((l) => (
+              <li>
+                <a class="pf-link pf-link--project" href={l.url} rel="noopener nofollow ugc" data-action="link" data-link={l.id}>
+                  <span class="pf-link__icon"><Icon name={linkIcon(l.kind, l.platform)} /></span>
+                  <span class="pf-link__text">
+                    <span class="pf-link__label">{l.label}</span>
+                    {l.description && <span class="pf-link__desc">{l.description}</span>}
+                    <span class="pf-link__host">{displayHost(l.url)}</span>
+                  </span>
+                  <span class="pf-link__go"><Icon name="external" /></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      rest.length > 0 && (
+        <section class="pf-section" aria-labelledby="pf-links">
+          <h2 id="pf-links">{t('profile.sections.links')}</h2>
+          <ul class="pf-links">
+            {rest.map((l) => (
+              <li>
+                <a class="pf-link" href={l.url} rel="noopener nofollow ugc" data-action="link" data-link={l.id}>
+                  <span class="pf-link__icon"><Icon name={linkIcon(l.kind, l.platform)} /></span>
+                  <span class="pf-link__text">
+                    <span class="pf-link__label">{l.label}</span>
+                    <span class="pf-link__host">{displayHost(l.url)}</span>
+                  </span>
+                  <span class="pf-link__go"><Icon name="chevron-right" /></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <footer class="pf-foot">
+      <a class="btn btn--sm btn--ghost" href="/">{t('profile.foot.createYours')}</a>
+      <nav aria-label={t('common.footer.label')}>
+        <a href={cfg.attributionUrl} rel="noopener" class="pf-attrib">{t('common.attribution')}</a>
+        <a href="/privacidad">{t('profile.foot.privacy')}</a>
+        {!example && <button type="button" class="btn btn--ghost btn--sm" data-open="report">
+          <Icon name="flag" />
+          {t('profile.report.link')}
+        </button>}
+      </nav>
+    </footer>
+  </article>
+</div>

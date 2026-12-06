@@ -1,0 +1,277 @@
+---
+import { THEME_PRESETS } from '../../../modules/profiles/catalog.ts';
+import { PASS_COLORS, passModel } from '../../../modules/wallet/model.ts';
+import { config } from '../../../platform/config.ts';
+import { t } from '../../../platform/i18n.ts';
+import Icon from '../../components/ui/Icon.astro';
+import ApplePass from '../../components/wallet/ApplePass.astro';
+import GooglePass from '../../components/wallet/GooglePass.astro';
+// Muestra ejemplos de pases, sin emitir ni firmar ninguno.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { EXAMPLE_PROFILES, examplePass } from '../../lib/example-profile.ts';
+import '../../components/wallet/wallet.css';
+
+const cfg = config();
+const bySlug = (s: string) => EXAMPLE_PROFILES.find((p) => p.slug === s)!;
+const main = bySlug('ana-quispe');
+const samples = ['diego-huaman', 'cafe-ccori', 'valeria-rojas'].map(bySlug);
+const mainModel = examplePass(main, cfg);
+const revoked = passModel(main, cfg, { revoked: true });
+
+const appleRows = [
+  ['passTypeIdentifier', 'wallet.design.map.passType'],
+  ['organizationName / logoText', 'wallet.design.map.appName'],
+  ['description', 'wallet.design.map.description'],
+  ['generic.primaryFields', 'wallet.design.map.name'],
+  ['generic.secondaryFields', 'wallet.design.map.headline'],
+  ['generic.auxiliaryFields', 'wallet.design.map.organization'],
+  ['backFields', 'wallet.design.map.back'],
+  ['barcodes (QR)', 'wallet.design.map.qr'],
+  ['thumbnail', 'wallet.design.map.noPhotoApple'],
+] as const;
+const googleRows = [
+  ['cardTitle', 'wallet.design.map.appName'],
+  ['subheader', 'wallet.design.map.headline'],
+  ['header', 'wallet.design.map.name'],
+  ['textModulesData', 'wallet.design.map.organization'],
+  ['linksModuleData', 'wallet.design.map.profileUrl'],
+  ['barcode (QR_CODE)', 'wallet.design.map.qr'],
+  ['imageModulesData', 'wallet.design.map.noPhotoGoogle'],
+  ['hexBackgroundColor', 'wallet.design.map.color'],
+] as const;
+---
+<SiteLayout title={t('wallet.design.title')} description={t('wallet.design.lead')}>
+  <div class="wd">
+    <header class="wd-head">
+      <p class="eyebrow">{t('wallet.design.eyebrow')}</p>
+      <h1>{t('wallet.design.title')}</h1>
+      <p class="muted">{t('wallet.design.lead')}</p>
+      <div class="alert" role="note">
+        <Icon name="info" />
+        <div>
+          <strong>{t('wallet.design.noticeTitle')}</strong>
+          {t('wallet.design.noticeBody')}
+        </div>
+      </div>
+    </header>
+
+    <section class="wd-section" aria-labelledby="wd-apple">
+      <h2 id="wd-apple">{t('wallet.design.appleTitle')}</h2>
+      <p class="muted">{t('wallet.design.appleLead')}</p>
+      <div class="wd-pair">
+        <figure>
+          <ApplePass model={mainModel} photo={main.avatar} photoShape={main.theme.avatarShape} />
+          <figcaption>{t('wallet.design.front')}</figcaption>
+        </figure>
+        <figure>
+          <ApplePass model={mainModel} side="back" />
+          <figcaption>{t('wallet.design.back')}</figcaption>
+        </figure>
+      </div>
+      <details class="wd-map">
+        <summary>{t('wallet.design.mapTitle')}</summary>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t('wallet.design.mapField')}</th>
+              <th scope="col">{t('wallet.design.mapValue')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {appleRows.map(([field, key]) => (
+              <tr>
+                <td><code>{field}</code></td>
+                <td>{t(key, { app: cfg.appName })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="wd-section" aria-labelledby="wd-google">
+      <h2 id="wd-google">{t('wallet.design.googleTitle')}</h2>
+      <p class="muted">{t('wallet.design.googleLead')}</p>
+      <div class="wd-pair">
+        <figure>
+          <GooglePass model={mainModel} photo={main.avatar} showDetails />
+          <figcaption>{t('wallet.design.googleFront')}</figcaption>
+        </figure>
+      </div>
+      <details class="wd-map">
+        <summary>{t('wallet.design.mapTitle')}</summary>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t('wallet.design.mapField')}</th>
+              <th scope="col">{t('wallet.design.mapValue')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {googleRows.map(([field, key]) => (
+              <tr>
+                <td><code>{field}</code></td>
+                <td>{t(key, { app: cfg.appName })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="wd-section" aria-labelledby="wd-themes">
+      <h2 id="wd-themes">{t('wallet.design.themesTitle')}</h2>
+      <p class="muted">{t('wallet.design.themesLead')}</p>
+      <div class="wd-row">
+        {samples.map((p) => (
+          <figure>
+            <ApplePass model={examplePass(p, cfg)} size="sm" photo={p.avatar} photoShape={p.theme.avatarShape} />
+            <figcaption>{t('wallet.design.themeCaption', { name: p.displayName, theme: t(`common.presets.${p.theme.preset}`) })}</figcaption>
+          </figure>
+        ))}
+        {samples.map((p) => (
+          <figure>
+            <GooglePass model={examplePass(p, cfg)} size="sm" photo={p.avatar} />
+            <figcaption>{t('wallet.design.themeCaption', { name: p.displayName, theme: t(`common.presets.${p.theme.preset}`) })}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <ul class="wd-swatches" aria-label={t('wallet.design.paletteLabel')}>
+        {THEME_PRESETS.map((preset) => (
+          <li>
+            <span class="wd-sw" style={`background:${PASS_COLORS[preset].bg}`} aria-hidden="true" />
+            <span>{t(`common.presets.${preset}`)}</span>
+            <code>{PASS_COLORS[preset].bg}</code>
+          </li>
+        ))}
+      </ul>
+      <p class="small muted">{t('wallet.design.contrast')}</p>
+    </section>
+
+    <section class="wd-section" aria-labelledby="wd-revoked">
+      <h2 id="wd-revoked">{t('wallet.design.revokedTitle')}</h2>
+      <p class="muted">{t('wallet.design.revokedLead')}</p>
+      <div class="wd-pair">
+        <figure>
+          <ApplePass model={revoked} />
+          <figcaption>{t('wallet.design.revokedApple')}</figcaption>
+        </figure>
+        <figure>
+          <GooglePass model={revoked} />
+          <figcaption>{t('wallet.design.revokedGoogle')}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wd-section" aria-labelledby="wd-rules">
+      <h2 id="wd-rules">{t('wallet.design.rulesTitle')}</h2>
+      <ul class="wd-rules">
+        <li>{t('wallet.design.rules.noPhoto')}</li>
+        <li>{t('wallet.design.rules.logo')}</li>
+        <li>{t('wallet.design.rules.noNfc')}</li>
+        <li>{t('wallet.design.rules.notId')}</li>
+        <li>{t('wallet.design.rules.qr')}</li>
+        <li>{t('wallet.design.rules.buttons')}</li>
+      </ul>
+    </section>
+  </div>
+</SiteLayout>
+<style>
+  .wd {
+    display: grid;
+    gap: var(--space-12);
+    width: min(var(--w-page), 100% - 2 * var(--space-4));
+    margin-inline: auto;
+    padding-block: var(--space-8) var(--space-16);
+  }
+  .wd-head {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 44rem;
+  }
+  .wd-head h1 {
+    font-size: var(--text-3xl);
+  }
+  .wd-section {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .wd-section h2 {
+    font-size: var(--text-2xl);
+  }
+  .wd-pair,
+  .wd-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    align-items: flex-start;
+  }
+  figure {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+    margin: 0;
+    flex: 0 1 20rem;
+    min-width: 0;
+  }
+  .wd-row figure {
+    flex-basis: 16rem;
+  }
+  figcaption {
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
+  .wd-map {
+    max-width: 44rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .wd-map summary {
+    padding: var(--space-3) var(--space-4);
+    font-weight: 650;
+    cursor: pointer;
+    min-height: var(--tap);
+  }
+  .wd-map table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    table-layout: fixed;
+  }
+  .wd-map th,
+  .wd-map td {
+    padding: var(--space-2) var(--space-4);
+    border-top: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .wd-map code {
+    font-size: var(--text-xs);
+  }
+  .wd-swatches {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    font-size: var(--text-sm);
+  }
+  .wd-swatches li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .wd-sw {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+  }
+  .wd-rules {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-5);
+    max-width: 44rem;
+  }
+</style>

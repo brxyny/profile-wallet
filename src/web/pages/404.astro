@@ -1,0 +1,7 @@
+---
+import { t } from '../../platform/i18n.ts';
+import StatePage from '../components/site/StatePage.astro';
+
+Astro.response.status = 404;
+---
+<StatePage status={404} title={t('common.notFound.title')} body={t('common.notFound.body')} />

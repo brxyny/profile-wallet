@@ -1,0 +1,33 @@
+---
+import { t } from '../../../platform/i18n.ts';
+// Aviso permanente mientras DEMO_MODE=true. Sin autenticación real, es la maqueta (nada se guarda);
+// con autenticación real, conviven cuentas reales con los perfiles de ejemplo ficticios.
+import Icon from '../ui/Icon.astro';
+
+const live = Boolean(Astro.locals.services?.auth);
+const key = live ? 'common.demo.live' : 'common.demo';
+---
+<div class="demo-banner" role="note">
+  <Icon name="info" size={16} />
+  <span><strong>{t(`${key}.title`)}</strong> {t(`${key}.body`)}</span>
+</div>
+<style>
+  .demo-banner {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-2) var(--space-4);
+    background: var(--demo-soft);
+    color: var(--demo);
+    font-size: var(--text-xs);
+    line-height: 1.35;
+    text-align: center;
+  }
+  .demo-banner :global(svg) {
+    flex: none;
+  }
+  strong {
+    font-weight: 700;
+  }
+</style>

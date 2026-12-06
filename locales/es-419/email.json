@@ -1,0 +1,9 @@
+{
+  "otp": {
+    "subject": "{code} es tu código para entrar a {app}",
+    "intro": "Usa este código para entrar a {app}:",
+    "expiry": "Vence en 10 minutos y solo sirve una vez.",
+    "ignore": "Si no lo pediste, ignora este correo: nadie podrá entrar sin el código."
+  },
+  "footer": "{app}"
+}

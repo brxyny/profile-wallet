@@ -1,0 +1,60 @@
+---
+import { t } from '../../../platform/i18n.ts';
+// Estados genéricos de carga y error (B-03). El vacío es propio de cada pantalla y se pasa por el slot "empty".
+import Icon from '../ui/Icon.astro';
+import type { ScreenState } from './state.ts';
+
+interface Props {
+  state: ScreenState;
+  /** Número de bloques del esqueleto. */
+  rows?: number;
+  errorTitle?: string;
+  errorBody?: string;
+}
+const {
+  state,
+  rows = 3,
+  errorTitle = t('panel.common.errorTitle'),
+  errorBody = t('panel.common.errorBody'),
+} = Astro.props;
+---
+{
+  state === 'loading' && (
+    <div class="ss-loading" aria-busy="true">
+      <span class="sr-only" role="status">{t('common.a11y.loading')}</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div class="skeleton ss-block" style={`--h:${i === 0 ? 5.5 : 4}rem`} aria-hidden="true" />
+      ))}
+    </div>
+  )
+}
+{
+  state === 'error' && (
+    <div class="alert alert--danger" role="alert">
+      <Icon name="alert" />
+      <div class="stack" style="--stack-gap: var(--space-3)">
+        <div>
+          <strong>{errorTitle}</strong>
+          {errorBody}
+        </div>
+        <div>
+          <a class="btn btn--sm" href={Astro.url.pathname}>
+            <Icon name="refresh" />
+            {t('common.actions.retry')}
+          </a>
+        </div>
+      </div>
+    </div>
+  )
+}
+{state === 'empty' && <slot name="empty" />}
+<style>
+  .ss-loading {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .ss-block {
+    height: var(--h);
+    border-radius: var(--radius-lg);
+  }
+</style>

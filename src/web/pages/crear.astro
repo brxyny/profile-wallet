@@ -1,0 +1,23 @@
+---
+import Onboarding from '../components/islands/Onboarding.tsx';
+// Onboarding (F1). Con auth real el middleware exige sesión y alta, y manda al panel si ya hay perfil.
+import FocusLayout from '../layouts/FocusLayout.astro';
+import '../styles/onboarding.css';
+import { DEMO_PROFILES } from '../../demo/profiles.ts';
+import { config, isShortDomainConfirmed } from '../../platform/config.ts';
+import { t } from '../../platform/i18n.ts';
+
+const cfg = config();
+// Maqueta: los slugs de ejemplo y sus anteriores figuran como ocupados para probar alternativas.
+const takenSlugs = [...DEMO_PROFILES.map((p) => p.slug), 'ana-q', 'rosa-ccori', 'perfil-eliminado'];
+---
+<FocusLayout title={t('onboarding.title')} wide>
+  <Onboarding
+    client:load
+    demo={!Astro.locals.services?.auth}
+    publicBaseUrl={cfg.publicBaseUrl}
+    shortBaseUrl={cfg.shortBaseUrl}
+    shortConfirmed={isShortDomainConfirmed(cfg)}
+    takenSlugs={takenSlugs}
+  />
+</FocusLayout>

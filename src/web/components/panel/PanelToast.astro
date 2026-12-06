@@ -1,0 +1,46 @@
+---
+// Toast del panel + región aria-live persistente (los lectores de pantalla no anuncian nodos que aparecen de golpe).
+---
+<div class="sr-only" aria-live="polite" aria-atomic="true" data-panel-live></div>
+<div class="toast panel-toast" aria-hidden="true" hidden data-panel-toast>
+  <span class="panel-toast__msg" data-msg></span>
+  <span class="panel-toast__note" data-note></span>
+</div>
+<script>
+  import type { ToastDetail } from './toast.ts';
+  const box = document.querySelector<HTMLElement>('[data-panel-toast]')!;
+  const live = document.querySelector<HTMLElement>('[data-panel-live]')!;
+  let timer = 0;
+  window.addEventListener('panel:toast', (ev) => {
+    const { message, note, tone } = (ev as CustomEvent<ToastDetail>).detail;
+    box.querySelector<HTMLElement>('[data-msg]')!.textContent = message;
+    const n = box.querySelector<HTMLElement>('[data-note]')!;
+    n.textContent = note ?? '';
+    n.hidden = !note;
+    box.dataset.tone = tone ?? 'default';
+    box.hidden = false;
+    live.textContent = '';
+    // Un tick para que el cambio de texto se anuncie aunque el mensaje se repita.
+    setTimeout(() => (live.textContent = note ? `${message.replace(/[.]$/, "")}. ${note}` : message), 50);
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (box.hidden = true), 3200);
+  });
+</script>
+<style>
+  .panel-toast {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .panel-toast[data-tone='danger'] {
+    background: var(--danger);
+    color: var(--surface);
+  }
+  .panel-toast__msg {
+    font-weight: 650;
+  }
+  .panel-toast__note {
+    font-size: var(--text-xs);
+    opacity: 0.85;
+  }
+</style>

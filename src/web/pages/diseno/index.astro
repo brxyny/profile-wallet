@@ -1,0 +1,328 @@
+---
+import { DEMO_PROFILES } from '../../../demo/profiles.ts';
+import { THEME_PRESETS } from '../../../modules/profiles/catalog.ts';
+import { config } from '../../../platform/config.ts';
+import { t } from '../../../platform/i18n.ts';
+import { ICONS, type IconName } from '../../components/icons.ts';
+import Wordmark from '../../components/site/Wordmark.astro';
+import Icon from '../../components/ui/Icon.astro';
+// Galería del sistema de diseño (B-01). Herramienta interna: solo existe con DEMO_MODE y está excluida
+// de la regla de i18n (no es interfaz de producto).
+import Base from '../../layouts/Base.astro';
+
+if (!config().demoMode) return new Response(null, { status: 404 });
+
+const colors = [
+  ['paper', 'Fondo'],
+  ['surface', 'Superficie'],
+  ['surface-2', 'Superficie 2'],
+  ['ink', 'Tinta'],
+  ['ink-2', 'Tinta 2'],
+  ['ink-3', 'Tinta 3'],
+  ['line', 'Línea'],
+  ['accent', 'Acento'],
+  ['accent-soft', 'Acento suave'],
+  ['success', 'Éxito'],
+  ['warning', 'Advertencia'],
+  ['danger', 'Peligro'],
+  ['info', 'Información'],
+  ['demo', 'Maqueta'],
+];
+const sizes = ['4xl', '3xl', '2xl', 'xl', 'lg', 'md', 'sm', 'xs'];
+const states = [
+  ['/ana-q', '301 · slug anterior'],
+  ['/c/k7m2xq9d', '301 · código corto'],
+  ['/perfil-eliminado', '410 · perfil eliminado'],
+  ['/c/zz9zz9zz', '410 · código retirado'],
+  ['/no-existe-este', '404 · slug libre'],
+];
+---
+<Base title="Sistema de diseño">
+  <main id="main" class="ds">
+    <header class="ds-head">
+      <Wordmark />
+      <p class="muted">Sistema de diseño · fase B · tokens en <code>src/web/styles/tokens.css</code></p>
+    </header>
+
+    <section>
+      <h2>Color</h2>
+      <p class="muted small">Cambia el modo del sistema operativo para ver la versión oscura.</p>
+      <div class="swatches">
+        {
+          colors.map(([token, label]) => (
+            <figure>
+              <span style={`background: var(--${token})`} />
+              <figcaption>
+                <strong>{label}</strong>
+                <code>--{token}</code>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+      <h3>Temas del perfil</h3>
+      <div class="presets">
+        {
+          THEME_PRESETS.map((p) => (
+            <div data-preset={p} class="preset">
+              <span class="preset__a" />
+              <span class="preset__s" />
+              <strong>{t(`common.presets.${p}`)}</strong>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2>Tipografía</h2>
+      <p class="muted small">Titulares: Fraunces (variable, autoalojada). Interfaz: fuente del sistema.</p>
+      <div class="type">
+        {
+          sizes.map((s) => (
+            <p style={`font-size: var(--text-${s}); font-family: ${['4xl', '3xl', '2xl', 'xl'].includes(s) ? 'var(--font-display)' : 'var(--font-ui)'}`}>
+              <code>{s}</code> Tu tarjeta, siempre contigo
+            </p>
+          ))
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2>Botones</h2>
+      <div class="row">
+        <button class="btn btn--primary">Primario</button>
+        <button class="btn">Secundario</button>
+        <button class="btn btn--ink">Tinta</button>
+        <button class="btn btn--ghost">Fantasma</button>
+        <button class="btn btn--danger">Peligro</button>
+        <button class="btn btn--primary" disabled>Deshabilitado</button>
+        <button class="btn btn--primary" aria-busy="true">Cargando</button>
+        <button class="btn btn--icon" aria-label="Compartir"><Icon name="share" /></button>
+      </div>
+      <div class="row">
+        <button class="btn btn--primary btn--sm">Pequeño</button>
+        <button class="btn btn--primary btn--lg">Grande <Icon name="arrow-right" /></button>
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="stack">
+        <h2>Campos</h2>
+        <div class="field">
+          <label class="field__label" for="ds-a">Nombre público</label>
+          <input class="input" id="ds-a" placeholder="Ana Quispe" />
+          <p class="field__hint">Texto de ayuda.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="ds-b">Correo</label>
+          <input class="input" id="ds-b" aria-invalid="true" value="ana@" />
+          <p class="field__error">Escribe un correo válido.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="ds-c">Dirección</label>
+          <div class="input-affix"><span>tarjeta.pe/</span><input class="input" id="ds-c" value="ana-quispe" /></div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="ds-d">Biografía</label>
+          <textarea class="textarea" id="ds-d"></textarea>
+        </div>
+      </div>
+      <div class="stack">
+        <h2>Selección</h2>
+        <label class="check"><input type="checkbox" checked /> <span>Tengo 18 años o más</span></label>
+        <label class="switch"><span>Mostrar mi correo</span><input type="checkbox" role="switch" /></label>
+        <label class="switch"><span>Aceptar contactos</span><input type="checkbox" role="switch" checked /></label>
+        <div class="otp">
+          {[1, 2, 3, 4, 5, 6].map((n) => <input class="input" aria-label={`Dígito ${n}`} value={n < 4 ? String(n) : ''} />)}
+        </div>
+        <h2>Etiquetas</h2>
+        <div class="row">
+          <span class="badge badge--success">Publicado</span>
+          <span class="badge">Borrador</span>
+          <span class="badge badge--warning">Propagando…</span>
+          <span class="badge badge--danger">Suspendido</span>
+          <span class="badge badge--info">Próximamente</span>
+          <span class="badge badge--demo">Perfil de ejemplo</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>Avisos y estados</h2>
+      <div class="alert"><Icon name="info" /><div><strong>Información</strong> Cualquier persona con el enlace podrá verla.</div></div>
+      <div class="alert alert--success"><Icon name="check-circle" /><div><strong>Listo</strong> Cambios guardados.</div></div>
+      <div class="alert alert--warning"><Icon name="alert" /><div><strong>Atención</strong> El QR es de vista previa.</div></div>
+      <div class="alert alert--danger"><Icon name="alert" /><div><strong>Error</strong> No se pudo guardar.</div></div>
+      <div class="grid2">
+        <div class="empty">
+          <Icon name="inbox" />
+          <h3>Aún no recibes contactos</h3>
+          <p class="small">Cuando alguien comparta sus datos contigo, aparecerán aquí.</p>
+        </div>
+        <div class="card stack" aria-busy="true">
+          <span class="skeleton" style="height: 20px; width: 60%"></span>
+          <span class="skeleton" style="height: 14px; width: 90%"></span>
+          <span class="skeleton" style="height: 14px; width: 75%"></span>
+          <span class="skeleton" style="height: 44px; width: 100%"></span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Iconos</h2>
+      <div class="icons">
+        {
+          (Object.keys(ICONS) as IconName[]).map((n) => (
+            <span title={n}>
+              <Icon name={n} />
+              <code>{n}</code>
+            </span>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>Perfiles de ejemplo (7 plantillas)</h2>
+      <ul class="links">
+        {
+          DEMO_PROFILES.map((p) => (
+            <li>
+              <a href={`/${p.slug}`}>/{p.slug}</a> · {t(`common.templates.${p.template}`)} · {t(`common.presets.${p.theme.preset}`)} · modo {p.theme.mode}
+            </li>
+          ))
+        }
+      </ul>
+      <h2>Respuestas HTTP (ADR-0006)</h2>
+      <ul class="links">
+        {states.map(([href, label]) => <li><a href={href}>{href}</a> · {label}</li>)}
+      </ul>
+      <h2>Flujos navegables</h2>
+      <ul class="links">
+        <li><a href="/entrar?crear=1">/entrar?crear=1</a> → /bienvenida → /crear (onboarding de 5 pasos)</li>
+        <li><a href="/privacidad/mis-datos">/privacidad/mis-datos</a> · supresión a pedido (F8)</li>
+        <li><a href="/panel">/panel</a> · panel del dueño</li>
+        <li><a href="/diseno/wallet">/diseno/wallet</a> · maqueta de pases (B-05)</li>
+      </ul>
+    </section>
+  </main>
+</Base>
+<style>
+  .ds {
+    width: min(var(--w-page), 100% - 2 * var(--space-4));
+    margin: var(--space-8) auto var(--space-24);
+    display: grid;
+    gap: var(--space-12);
+  }
+  .ds h2 {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-4);
+  }
+  .ds h3 {
+    font-size: var(--text-lg);
+    margin: var(--space-6) 0 var(--space-3);
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--ink-3);
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--space-3);
+  }
+  figure {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  figure > span {
+    display: block;
+    height: 56px;
+    border-bottom: 1px solid var(--line);
+  }
+  figcaption {
+    display: grid;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--space-3);
+  }
+  .preset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .preset span {
+    height: 40px;
+    border-radius: var(--radius-sm);
+  }
+  .preset__a {
+    background: var(--accent);
+  }
+  .preset__s {
+    background: var(--accent-soft);
+  }
+  .preset strong {
+    grid-column: 1 / -1;
+    font-size: var(--text-sm);
+  }
+  .type {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .type p {
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .grid2 {
+    display: grid;
+    gap: var(--space-8);
+  }
+  @media (min-width: 48rem) {
+    .grid2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .row + .row {
+    margin-top: var(--space-3);
+  }
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: var(--space-2);
+  }
+  .icons span {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .icons :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .icons code {
+    font-size: 10px;
+  }
+  .links {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-5);
+  }
+</style>

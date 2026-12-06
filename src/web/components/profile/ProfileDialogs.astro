@@ -1,0 +1,164 @@
+---
+import type { PublicProfile } from '../../../modules/profiles/types.ts';
+import { config } from '../../../platform/config.ts';
+import { PRIVACY_VERSION } from '../../../modules/legal.ts';
+import { t, tree } from '../../../platform/i18n.ts';
+// Diálogos del perfil público: intercambio de contacto (F3) y reporte (F7).
+// Contrato de la fase C: POST /api/v1/public/contact/{code} y /api/v1/public/report/{code} (docs/03).
+// Con DEMO_MODE no se envía nada: el script muestra el estado final con el aviso de maqueta.
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  profile: PublicProfile;
+}
+const { profile: p } = Astro.props;
+const name = p.displayName;
+const demo = config().demoMode;
+const reasons = Object.entries(tree<Record<string, string>>('profile.report.reasons'));
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}
+---
+{
+  p.acceptsContacts && (
+    <dialog class="dialog" id="dlg-exchange" aria-labelledby="dlg-exchange-title">
+      <div class="dialog__head">
+        <h2 id="dlg-exchange-title">{t('profile.exchange.dialogTitle')}</h2>
+        <button class="btn btn--ghost btn--icon" type="button" data-close aria-label={t('common.a11y.close')}>
+          <Icon name="x" />
+        </button>
+      </div>
+      <form
+        class="dialog__body"
+        method="post"
+        action={`/api/v1/public/contact/${p.shortCode}`}
+        data-form="exchange"
+        data-demo={demo ? 'true' : undefined}
+        data-consent-version={PRIVACY_VERSION}
+        data-site-key={!demo ? config().auth.turnstile?.siteKey : undefined}
+        data-msg-captcha={t('auth.errors.turnstile')}
+        data-msg-closed={t('profile.exchange.closed', { name })}
+        data-msg-self={t('profile.exchange.self')}
+        data-msg-rate={t('common.errors.rateLimitedLater')}
+        data-msg-error={t('common.errors.sendFailed')}
+        novalidate
+      >
+        <div class="alert">
+          <Icon name="info" />
+          <span set:html={t('profile.exchange.recipient', { name: escapeHtml(name) })} />
+        </div>
+        <button class="btn btn--block" type="button" data-use-account hidden>{t('profile.exchange.useAccount')}</button>
+        <input type="hidden" name="useAccount" value="false" />
+        <div class="field">
+          <label class="field__label" for="x-name">{t('profile.exchange.name')}</label>
+          <input class="input" id="x-name" name="name" autocomplete="name" required maxlength="80" />
+          <p class="field__error" data-error-for="name" hidden>{t('common.errors.required')}</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="x-email">{t('profile.exchange.email')}</label>
+          <input class="input" id="x-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" />
+          <p class="field__error" data-error-for="email" hidden>{t('common.errors.email')}</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="x-phone">{t('profile.exchange.phone')}</label>
+          <input class="input" id="x-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+51 9…" maxlength="20" />
+          <p class="field__error" data-error-for="contact" hidden>{t('profile.exchange.emailOrPhone')}</p>
+          <p class="field__error" data-error-for="phone" hidden>{t('profile.exchange.phoneInvalid')}</p>
+        </div>
+        <details>
+          <summary class="small">{t('profile.exchange.more')}</summary>
+        <div class="field">
+          <label class="field__label" for="x-org">
+            {t('profile.exchange.organization')} <span class="muted">({t('profile.exchange.optional')})</span>
+          </label>
+          <input class="input" id="x-org" name="organization" autocomplete="organization" maxlength="80" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="x-msg">
+            {t('profile.exchange.message')} <span class="muted">({t('profile.exchange.optional')})</span>
+          </label>
+          <textarea class="textarea" id="x-msg" name="message" maxlength="500" rows="3" placeholder={t('profile.exchange.messagePlaceholder')} />
+        </div>
+        </details>
+        <label class="check small">
+          <input type="checkbox" name="consent" value="v1" required />
+          <span set:html={t('profile.exchange.consent', { name: escapeHtml(name) })} />
+        </label>
+        <p class="field__error" data-error-for="consent" hidden>{t('profile.exchange.consentRequired')}</p>
+        <p class="field__error" data-error-for="form" hidden role="alert" />
+        <div data-contact-captcha></div>
+        <button class="btn btn--primary btn--lg btn--block" type="submit">{t('profile.exchange.submit')}</button>
+        <p class="small muted">{t('profile.exchange.privacy')}</p>
+      </form>
+      <div class="dialog__body" data-done hidden>
+        <div class="alert alert--success" role="status">
+          <Icon name="check-circle" />
+          <div>
+            <strong>{t('profile.exchange.successTitle')}</strong>
+            {t('profile.exchange.successBody', { name })}
+            {demo && <p class="small">{t('common.demo.notSent')}</p>}
+          </div>
+        </div>
+        <button class="btn btn--block" type="button" data-close>{t('profile.exchange.successAgain')}</button>
+      </div>
+    </dialog>
+  )
+}
+
+<dialog class="dialog" id="dlg-report" aria-labelledby="dlg-report-title">
+  <div class="dialog__head">
+    <h2 id="dlg-report-title">{t('profile.report.title')}</h2>
+    <button class="btn btn--ghost btn--icon" type="button" data-close aria-label={t('common.a11y.close')}>
+      <Icon name="x" />
+    </button>
+  </div>
+  <form
+    class="dialog__body"
+    method="post"
+    action={`/api/v1/public/report/${p.shortCode}`}
+    data-form="report"
+    data-demo={demo ? 'true' : undefined}
+    data-msg-rate={t('common.errors.rateLimitedLater')}
+    data-msg-error={t('common.errors.sendFailed')}
+    novalidate
+  >
+    <p class="small muted">{t('profile.report.intro')}</p>
+    <fieldset class="stack" style="--stack-gap: 0; border: 0; padding: 0">
+      <legend class="field__label">{t('profile.report.reason')}</legend>
+      {
+        reasons.map(([id, label], i) => (
+          <label class="check">
+            <input type="radio" name="reason" value={id} required={i === 0} />
+            <span>{label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <p class="field__error" data-error-for="reason" hidden>{t('common.errors.required')}</p>
+    <div class="field">
+      <label class="field__label" for="r-details">
+        {t('profile.report.details')} <span class="muted">({t('profile.exchange.optional')})</span>
+      </label>
+      <textarea class="textarea" id="r-details" name="details" maxlength="500" rows="3" />
+    </div>
+    <p class="field__error" data-error-for="form" hidden role="alert" />
+    <button class="btn btn--ink btn--block" type="submit">{t('profile.report.submit')}</button>
+  </form>
+  <div class="dialog__body" data-done hidden>
+    <div class="alert alert--success" role="status">
+      <Icon name="check-circle" />
+      <div>
+        {t('profile.report.done')}
+        {demo && <p class="small">{t('common.demo.notSent')}</p>}
+      </div>
+    </div>
+    <button class="btn btn--block" type="button" data-close>{t('common.actions.close')}</button>
+  </div>
+</dialog>
+
+<div class="toast" data-toast hidden role="status" aria-live="polite"></div>
+
+<script>
+  import { initProfile } from '../../lib/profile-client.ts';
+  initProfile();
+</script>

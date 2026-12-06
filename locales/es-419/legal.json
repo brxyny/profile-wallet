@@ -1,0 +1,117 @@
+{
+  "version": "Versión del {date}",
+  "publicationNoticeLink": "Cómo funciona la publicación",
+  "claimsBookLabel": "Libro de Reclamaciones",
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "lead": "Cómo crear, compartir y administrar tu tarjeta.",
+    "items": [
+      {
+        "q": "¿Necesito instalar una aplicación?",
+        "a": "No. Puedes abrir y compartir tu tarjeta desde el navegador."
+      },
+      {
+        "q": "¿Qué datos aparecen en mi tarjeta?",
+        "a": "Solo los campos que publiques. Puedes elegir la visibilidad de tus datos de contacto."
+      },
+      {
+        "q": "¿Cómo funciona el intercambio de contactos?",
+        "a": "Puedes compartir voluntariamente tu nombre y un correo o teléfono con la persona titular de la tarjeta."
+      },
+      {
+        "q": "¿Puedo utilizar Apple Wallet o Google Wallet?",
+        "a": "Depende de que el operador de esta instancia haya configurado sus credenciales y de que tu dispositivo sea compatible."
+      },
+      {
+        "q": "¿Cómo solicito la supresión de mis datos?",
+        "a": "Consulta el canal de atención indicado por el operador en la política de privacidad de esta instancia."
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Política de privacidad",
+    "lead": "Plantilla de desarrollo: el operador debe sustituir este texto antes de ofrecer el servicio al público.",
+    "sections": [
+      {
+        "h": "Responsable y finalidades",
+        "p": [
+          "Esta es una plantilla de ejemplo, no una política aplicable a una instancia pública. Identifica al responsable, los proveedores y las finalidades del tratamiento de datos antes de publicar."
+        ]
+      },
+      {
+        "id": "publicacion",
+        "h": "Publicación de tu tarjeta",
+        "p": [
+          "El perfil publicado puede consultarse y compartirse por enlace o QR. El propietario elige los datos visibles."
+        ]
+      },
+      {
+        "id": "intercambio-de-contactos",
+        "h": "Intercambio de contactos",
+        "p": [
+          "Al aceptar el formulario, los datos indicados se entregan al titular de la tarjeta. Puede guardar una copia fuera de la plataforma. El operador debe definir el procedimiento de retirada y supresión."
+        ]
+      },
+      {
+        "id": "tus-derechos",
+        "h": "Derechos y contacto",
+        "p": [
+          "El operador debe indicar su canal de privacidad, los plazos aplicables y el procedimiento para ejercer tus derechos."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Términos y condiciones",
+    "lead": "Plantilla de desarrollo: el operador debe sustituir este texto antes de ofrecer el servicio al público.",
+    "sections": [
+      {
+        "h": "Servicio y operador",
+        "p": [
+          "Identifica al operador y las condiciones aplicables a tu instancia antes de publicarla."
+        ]
+      },
+      {
+        "h": "Cuenta y contenido",
+        "p": [
+          "Define las condiciones de uso, la edad aplicable, la publicación del perfil, los reportes y las medidas frente a abusos."
+        ]
+      },
+      {
+        "h": "Privacidad y atención",
+        "p": [
+          "Describe el canal de atención y enlaza las políticas correspondientes de tu instancia."
+        ]
+      }
+    ]
+  },
+  "myData": {
+    "title": "Mis datos compartidos",
+    "unavailable": "El canal de solicitudes de privacidad lo define el operador de esta instancia.",
+    "rightsLink": "Consultar los derechos y el canal de privacidad",
+    "lead": "¿Dejaste tus datos en la tarjeta de alguien y quieres retirarlos? Podemos borrarlos de todas las bandejas donde los compartiste.",
+    "how": "Escribe el correo o el teléfono que usaste. Te enviaremos un código para comprobar que es tuyo.",
+    "label": "Correo o teléfono",
+    "placeholder": "nombre@correo.com o +51 9…",
+    "submit": "Enviarme un código",
+    "codeLabel": "Código de 6 dígitos",
+    "confirm": "Retirar mis datos",
+    "done_one": "Listo. Retiramos tus datos de {count} bandeja y avisamos a quien los tenía.",
+    "done_other": "Listo. Retiramos tus datos de {count} bandejas y avisamos a quienes los tenían.",
+    "note": "Consulta la política de privacidad de la instancia para conocer cómo solicitar la supresión."
+  },
+  "support": {
+    "title": "Apoyar el proyecto",
+    "lead": "Profile Wallet es una plataforma de código abierto.",
+    "share": "Compartir la herramienta y contribuir con mejoras ayuda a que otras personas puedan beneficiarse.",
+    "invitation": "Puedes contribuir al desarrollo mediante el repositorio de código fuente.",
+    "visit": "Conoce el proyecto"
+  },
+  "about": {
+    "title": "Sobre el proyecto",
+    "lead": "Profile Wallet es una herramienta autoalojable de tarjetas de presentación digitales.",
+    "why": "Código abierto",
+    "whyBody": "Cada operador puede desplegar su propia instancia con su dominio, políticas y credenciales de Wallet.",
+    "visit": "Conoce el proyecto"
+  }
+}

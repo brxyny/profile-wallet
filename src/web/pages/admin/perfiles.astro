@@ -1,0 +1,15 @@
+---
+import { DEMO_MODERATED_PROFILES } from '../../../demo/admin.ts';
+import { t } from '../../../platform/i18n.ts';
+// Admin · Suspender o restaurar perfiles (ADR-0015, CA-15).
+import AdminShell from '../../components/admin/AdminShell.astro';
+import ProfilesModeration from '../../components/admin/ProfilesModeration.tsx';
+import ScreenStates from '../../components/panel/ScreenStates.astro';
+import { screenState } from '../../components/panel/state.ts';
+
+const state = screenState(Astro.url);
+---
+<AdminShell title={t('admin.profiles.title')} lead={t('admin.profiles.lead')} section="perfiles" state={state} states={['loading', 'error']}>
+  <ScreenStates state={state} rows={3} />
+  {state === 'ok' && <ProfilesModeration client:load initial={DEMO_MODERATED_PROFILES} />}
+</AdminShell>

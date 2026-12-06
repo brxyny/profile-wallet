@@ -1,0 +1,17 @@
+---
+import type { MetricPrecision } from '../../../demo/metrics.ts';
+// Etiqueta de precisión de una métrica (ADR-0008): "aprox." o "confirmado". Nunca se omite.
+import { t } from '../../../platform/i18n.ts';
+
+interface Props {
+  precision: MetricPrecision;
+}
+const { precision } = Astro.props;
+---
+<span
+  class:list={['badge badge--plain', precision === 'confirmed' ? 'badge--success' : '']}
+  title={t(`panel.metrics.${precision}Hint`)}
+>
+  {t(`panel.metrics.${precision}`)}
+  <span class="sr-only">{t(`panel.metrics.${precision}Hint`)}</span>
+</span>

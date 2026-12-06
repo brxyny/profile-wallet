@@ -1,0 +1,113 @@
+---
+import { t } from '../../../platform/i18n.ts';
+// Carcasa del admin mínimo (ADR-0015). Rol moderator/admin + reautenticación reciente en la fase C.
+// Privado: el middleware fija `private, no-store` a todo HTML sin política propia.
+import Base from '../../layouts/Base.astro';
+import type { IconName } from '../icons.ts';
+import DemoStateSwitch from '../panel/DemoStateSwitch.astro';
+import PanelHeader from '../panel/PanelHeader.astro';
+import PanelToast from '../panel/PanelToast.astro';
+import type { ScreenState } from '../panel/state.ts';
+import Wordmark from '../site/Wordmark.astro';
+import Icon from '../ui/Icon.astro';
+import '../panel/panel.css';
+
+export type AdminSection = 'reportes' | 'perfiles' | 'slugs' | 'usage';
+interface Props {
+  title: string;
+  lead?: string;
+  section: AdminSection;
+  state: ScreenState;
+  states?: ScreenState[];
+}
+const { title, lead, section, state, states } = Astro.props;
+const NAV: { id: AdminSection; href: string; icon: IconName }[] = [
+  { id: 'reportes', href: '/admin', icon: 'flag' },
+  { id: 'perfiles', href: '/admin/perfiles', icon: 'users' },
+  { id: 'slugs', href: '/admin/slugs', icon: 'lock' },
+  { id: 'usage', href: '/admin/usage', icon: 'chart' },
+];
+---
+<Base title={title} bodyClass="app-body">
+  <header class="ad-top">
+    <div class="ad-top__in">
+      <Wordmark size="sm" href="/admin" />
+      <span class="badge badge--info">{t('admin.shell.role')}</span>
+    </div>
+    <nav class="ad-nav" aria-label={t('admin.shell.navLabel')}>
+      {
+        NAV.map((n) => (
+          <a href={n.href} aria-current={n.id === section ? 'page' : undefined}>
+            <Icon name={n.icon} size={16} />
+            {t(`admin.nav.${n.id}`)}
+          </a>
+        ))
+      }
+    </nav>
+  </header>
+  <main id="main" class="ad-main">
+    <DemoStateSwitch current={state} states={states} />
+    <p class="small muted ad-reauth">
+      <Icon name="shield" size={14} />
+      {t('admin.shell.reauth')}
+    </p>
+    <PanelHeader title={title} lead={lead} />
+    <slot />
+  </main>
+  <PanelToast />
+</Base>
+<style>
+  .ad-top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .ad-top__in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: min(var(--w-page), 100% - 2 * var(--space-4));
+    margin-inline: auto;
+    padding-block: var(--space-2);
+  }
+  .ad-nav {
+    display: flex;
+    gap: var(--space-1);
+    overflow-x: auto;
+    width: min(var(--w-page), 100% - 2 * var(--space-4));
+    margin-inline: auto;
+    padding-bottom: var(--space-2);
+    scrollbar-width: none;
+  }
+  .ad-nav a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .ad-nav a[aria-current='page'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .ad-main {
+    width: min(var(--w-page), 100% - 2 * var(--space-4));
+    margin-inline: auto;
+    padding-block: var(--space-6) var(--space-16);
+  }
+  .ad-reauth {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+</style>

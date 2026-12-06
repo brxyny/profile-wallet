@@ -1,0 +1,17 @@
+---
+import { DEMO_MODERATED_PROFILES, DEMO_RESERVED_SLUGS } from '../../../demo/admin.ts';
+import { DEMO_PROFILES } from '../../../demo/profiles.ts';
+import { t } from '../../../platform/i18n.ts';
+// Admin · Slugs reservados (ADR-0006).
+import AdminShell from '../../components/admin/AdminShell.astro';
+import ReservedSlugs from '../../components/admin/ReservedSlugs.tsx';
+import ScreenStates from '../../components/panel/ScreenStates.astro';
+import { screenState } from '../../components/panel/state.ts';
+
+const state = screenState(Astro.url);
+const inUse = [...DEMO_PROFILES.map((p) => p.slug), ...DEMO_MODERATED_PROFILES.map((p) => p.slug)];
+---
+<AdminShell title={t('admin.slugs.title')} lead={t('admin.slugs.lead')} section="slugs" state={state} states={['loading', 'error']}>
+  <ScreenStates state={state} rows={2} />
+  {state === 'ok' && <ReservedSlugs client:load initial={DEMO_RESERVED_SLUGS} inUse={inUse} />}
+</AdminShell>

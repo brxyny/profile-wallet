@@ -1,0 +1,39 @@
+---
+// Encabezado de cada pantalla del panel: título (h1), descripción y acciones opcionales.
+interface Props {
+  title: string;
+  lead?: string;
+}
+const { title, lead } = Astro.props;
+---
+<header class="ph">
+  <div class="ph__text">
+    <h1>{title}</h1>
+    {lead && <p class="muted">{lead}</p>}
+  </div>
+  {Astro.slots.has('default') && <div class="ph__actions"><slot /></div>}
+</header>
+<style>
+  .ph {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  .ph__text {
+    display: grid;
+    gap: var(--space-2);
+    min-width: min(100%, 18rem);
+    flex: 1;
+  }
+  h1 {
+    font-size: var(--text-3xl);
+  }
+  .ph__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+</style>

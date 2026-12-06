@@ -1,0 +1,26 @@
+---
+import { config } from '../../platform/config.ts';
+import { t } from '../../platform/i18n.ts';
+import AuthFlow from '../components/islands/AuthFlow.tsx';
+import FocusLayout from '../layouts/FocusLayout.astro';
+
+const create = Astro.url.searchParams.has('crear');
+const services = Astro.locals.services;
+const cfg = config();
+// Con autenticación real, /continuar decide el destino (alta, onboarding o panel) según la sesión.
+const real = Boolean(services?.auth);
+const next = real ? '/continuar' : create ? '/bienvenida' : '/panel';
+const googleError = Astro.url.searchParams.get('error') === 'google' ? t('auth.errors.googleDenied') : null;
+---
+<FocusLayout title={create ? t('auth.titleCreate') : t('auth.title')}>
+  <AuthFlow
+    client:load
+    create={create}
+    demo={!real}
+    next={next}
+    googleEnabled={!real || Boolean(cfg.auth.google)}
+    turnstileSiteKey={real ? (cfg.auth.turnstile?.siteKey ?? null) : null}
+    devHint={real && cfg.email.transport === 'log'}
+    initialError={googleError}
+  />
+</FocusLayout>

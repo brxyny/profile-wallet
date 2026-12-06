@@ -1,0 +1,129 @@
+{
+  "title": "Crea tu tarjeta",
+  "progress": "Paso {current} de {total}",
+  "steps": {
+    "who": "Quién eres",
+    "address": "Tu dirección",
+    "template": "Plantilla",
+    "links": "Foto y enlaces",
+    "preview": "Vista previa"
+  },
+  "who": {
+    "title": "¿Cómo quieres presentarte?",
+    "name": "Nombre público",
+    "nameHint": "Como te conocen profesionalmente. Puede ser el nombre de tu marca.",
+    "headline": "Profesión o especialidad",
+    "headlinePlaceholder": "Ej.: Diseñadora de producto",
+    "organization": "Empresa u organización",
+    "location": "Ciudad",
+    "locationPlaceholder": "Ej.: Lima, Perú",
+    "optional": "opcional",
+    "suggestions": [
+      "Abogado",
+      "Arquitecta",
+      "Contador independiente",
+      "Desarrollador full-stack",
+      "Diseñadora gráfica",
+      "Docente",
+      "Estudiante de Ingeniería",
+      "Fotógrafo",
+      "Ingeniera civil",
+      "Médico",
+      "Nutricionista",
+      "Psicóloga",
+      "Consultor de marketing"
+    ]
+  },
+  "address": {
+    "title": "Elige la dirección de tu tarjeta",
+    "lead": "Es el enlace que compartirás. Puedes cambiarlo más adelante y el anterior seguirá funcionando.",
+    "label": "Dirección",
+    "rules": "De 3 a 30 caracteres: letras minúsculas, números y guiones.",
+    "checking": "Comprobando…",
+    "available": "¡Está libre!",
+    "taken": "Esa dirección ya está en uso.",
+    "reserved": "Esa dirección está reservada.",
+    "invalid": "Usa de 3 a 30 letras minúsculas, números o guiones (sin guiones al inicio, al final ni dobles).",
+    "alternatives": "Prueba con:"
+  },
+  "template": {
+    "title": "Elige una plantilla",
+    "lead": "Sugiere enlaces y un estilo para tu oficio. Todo se puede cambiar.",
+    "desc": {
+      "general": "Enlaces simples para cualquier profesión.",
+      "desarrollador": "Destaca proyectos con descripción y repositorios.",
+      "fotografo": "Portafolio en mosaico y botón para reservar.",
+      "disenador": "Portafolio visual y redes de diseño.",
+      "estudiante": "CV, LinkedIn y proyectos de curso.",
+      "emprendedor": "Botón de pedido y redes de tu negocio.",
+      "independiente": "Botón para agendar y tus servicios."
+    }
+  },
+  "links": {
+    "title": "Agrega tu foto y tus enlaces",
+    "photo": "Foto",
+    "photoHint": "Opcional. Si no subes una, mostramos tus iniciales.",
+    "photoPick": "Elegir foto",
+    "photoChange": "Cambiar",
+    "photoRemove": "Quitar",
+    "photoDemo": "En la maqueta la foto se ve solo aquí; no se sube.",
+    "photoTooBig": "La foto pesa más de 5 MB. Prueba con otra.",
+    "photoType": "Usa una imagen JPG, PNG, WebP o HEIC.",
+    "linksTitle": "Enlaces",
+    "linksHint": "Agrega de 1 a 3 ahora; podrás sumar más desde tu panel.",
+    "linkLabel": "Texto del enlace",
+    "linkUrl": "Dirección (https://…)",
+    "addLink": "Agregar otro enlace",
+    "removeLink": "Quitar enlace",
+    "urlInvalid": "Usa una dirección que empiece con https://",
+    "contactTitle": "Datos de contacto",
+    "contactHint": "Empiezan apagados. Solo se muestra lo que actives.",
+    "showEmail": "Mostrar un correo de contacto",
+    "contactEmail": "Correo de contacto",
+    "showPhone": "Mostrar un teléfono",
+    "phone": "Teléfono (con código de país)",
+    "whatsapp": "Permitir que me escriban por WhatsApp",
+    "platforms": {
+      "website": "Sitio web",
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "gitlab": "GitLab",
+      "behance": "Behance",
+      "dribbble": "Dribbble",
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "x": "X",
+      "facebook": "Facebook",
+      "calendly": "Agenda una cita",
+      "whatsapp_business": "WhatsApp Business",
+      "document": "Mi CV (PDF)"
+    },
+    "photoLater": "Podrás subir tu foto desde el panel, en Perfil. Mientras tanto mostramos tus iniciales."
+  },
+  "preview": {
+    "title": "Así se verá tu tarjeta",
+    "notice": "Si publicas tu tarjeta, quien la encuentre por enlace o QR podrá verla, compartirla y guardar los datos visibles. Por defecto pedimos a los buscadores que no la indexen.",
+    "publish": "Publicar mi perfil",
+    "draft": "Guardar como borrador",
+    "namePlaceholder": "Tu nombre",
+    "show": "Ver vista previa",
+    "hide": "Ocultar vista previa",
+    "label": "Vista previa de tu tarjeta"
+  },
+  "done": {
+    "title": "¡Tu tarjeta está publicada!",
+    "draftTitle": "Guardamos tu borrador",
+    "draftBody": "Nadie puede verla todavía. Publícala desde tu panel cuando quieras.",
+    "lead": "Muestra este QR o comparte tu enlace.",
+    "copy": "Copiar enlace",
+    "share": "Compartir",
+    "downloadQr": "Descargar QR",
+    "panel": "Ir a mi panel",
+    "previewQr": "QR de vista previa: el dominio definitivo aún no está confirmado. No lo imprimas.",
+    "shareText": "Esta es mi tarjeta digital"
+  },
+  "errors": {
+    "validation": "Revisa los datos: hay un campo con un formato que no aceptamos (por ejemplo, un enlace que no empieza con https://)."
+  }
+}

@@ -1,0 +1,72 @@
+---
+import { DEMO_RESERVED_SLUGS } from '../../../demo/admin.ts';
+import { DEMO_OWNER_PRIVATE, DEMO_OWNER_STATE } from '../../../demo/metrics.ts';
+import { DEMO_OWNER_SLUG, DEMO_PROFILES } from '../../../demo/profiles.ts';
+import { config } from '../../../platform/config.ts';
+import { t } from '../../../platform/i18n.ts';
+import AccountSettings from '../../components/panel/AccountSettings.tsx';
+// Panel · Privacidad y cuenta (HU-06, HU-13, HU-14, HU-15; F5 y F6).
+import PanelPage from '../../components/panel/PanelPage.astro';
+import ScreenStates from '../../components/panel/ScreenStates.astro';
+import { screenState } from '../../components/panel/state.ts';
+import { ownerProfile } from '../../lib/owner.ts';
+
+const real = await ownerProfile(Astro.locals);
+const state = screenState(Astro.url, [], Boolean(real));
+const slugInfo = real ? await Astro.locals.services!.profiles!.slugInfo(Astro.locals.session!.userId) : null;
+const p = DEMO_PROFILES.find((x) => x.slug === DEMO_OWNER_SLUG)!;
+const priv = DEMO_OWNER_PRIVATE;
+const SYSTEM_ROUTES = [
+  'c',
+  'entrar',
+  'crear',
+  'bienvenida',
+  'preguntas',
+  'privacidad',
+  'terminos',
+  'apoyar',
+  'diseno',
+  'estado',
+];
+const createdAt = real ? real.createdAt : DEMO_OWNER_STATE.createdAt;
+const isNew = Date.now() - new Date(createdAt).getTime() < 7 * 86_400_000;
+const prefs = real
+  ? {
+      showEmail: real.contact.showEmail,
+      showPhone: real.contact.showPhone,
+      whatsappEnabled: real.contact.whatsappEnabled,
+      indexable: real.indexable,
+      acceptsContacts: real.acceptsContacts,
+      notifyContactsByEmail: false,
+    }
+  : {
+      showEmail: priv.showEmail,
+      showPhone: priv.showPhone,
+      whatsappEnabled: priv.whatsappEnabled,
+      indexable: priv.indexable,
+      acceptsContacts: priv.acceptsContacts,
+      notifyContactsByEmail: priv.notifyContactsByEmail,
+    };
+---
+<PanelPage title={t('panel.cuenta.title')} lead={t('panel.cuenta.lead')} section="cuenta" state={state} states={['loading', 'error']}>
+  <ScreenStates state={state} rows={4} />
+  {
+    state === 'ok' && (
+      <AccountSettings
+        client:load
+        live={Boolean(real)}
+        prefs={prefs}
+        hasEmail={Boolean(real ? real.contact.email : priv.contactEmail)}
+        hasPhone={Boolean(real ? real.contact.phoneE164 : priv.phoneE164)}
+        slug={real ? real.slug : p.slug}
+        previousSlugs={slugInfo ? slugInfo.previous : ['ana-q']}
+        takenSlugs={real ? [] : DEMO_PROFILES.filter((x) => x.slug !== p.slug).map((x) => x.slug)}
+        reservedSlugs={real ? [] : [...DEMO_RESERVED_SLUGS.map((r) => r.slug), ...SYSTEM_ROUTES]}
+        slugChangesLeft={slugInfo ? slugInfo.changesLeft : DEMO_OWNER_STATE.slugChangesLeft}
+        accountEmail={real ? Astro.locals.session!.email : DEMO_OWNER_STATE.accountEmail}
+        isNew={isNew}
+        publicBase={config().publicBaseUrl}
+      />
+    )
+  }
+</PanelPage>

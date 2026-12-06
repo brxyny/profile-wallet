@@ -1,0 +1,272 @@
+---
+import { DEMO_OWNER_SLUG, DEMO_PROFILES } from '../../../demo/profiles.ts';
+import { printableQr, qrSvg, shortUrl } from '../../../modules/share/qr.ts';
+import { config, isShortDomainConfirmed } from '../../../platform/config.ts';
+import { t } from '../../../platform/i18n.ts';
+// Panel · Compartir y QR (HU-07, CA-03). El QR siempre codifica SHORT_BASE_URL/c/{code}.
+// Mientras el dominio corto no esté confirmado (ADR-0012), el QR lleva la marca "vista previa".
+import PanelPage from '../../components/panel/PanelPage.astro';
+import ScreenStates from '../../components/panel/ScreenStates.astro';
+import { screenState } from '../../components/panel/state.ts';
+import Icon from '../../components/ui/Icon.astro';
+import { ownerProfile } from '../../lib/owner.ts';
+
+const real = await ownerProfile(Astro.locals);
+const cfg = config();
+const p = real ?? DEMO_PROFILES.find((x) => x.slug === DEMO_OWNER_SLUG)!;
+// Con datos reales, un perfil sin publicar muestra el estado "borrador" (no hay nada que compartir aún).
+const state = real ? (real.status === 'published' ? 'ok' : 'empty') : screenState(Astro.url);
+const short = shortUrl(cfg.shortBaseUrl, p.shortCode);
+const profileUrl = `${cfg.publicBaseUrl}/${p.slug}`;
+const confirmed = isShortDomainConfirmed(cfg);
+const svg = await qrSvg(short);
+// Mismo SVG que /{slug}/qr.svg: con la banda "VISTA PREVIA · NO IMPRIMIR" mientras el dominio no esté confirmado.
+const printable = printableQr(svg, confirmed ? undefined : t('common.qrPreviewBand'));
+const bare = (u: string) => u.replace(/^https?:\/\//, '');
+---
+<PanelPage title={t('panel.compartir.title')} lead={t('panel.compartir.lead')} section="compartir" state={state} stateLabels={{ empty: 'panel.compartir.states.draft' }}>
+  <ScreenStates state={state} rows={2}>
+    <div class="empty" slot="empty">
+      <Icon name="qr" />
+      <h3>{t('panel.compartir.draftTitle')}</h3>
+      <p>{t('panel.compartir.draftBody')}</p>
+      <a class="btn btn--primary" href={real ? '/panel' : '/panel?estado=borrador'}>{t('panel.resumen.status.publish')}</a>
+    </div>
+  </ScreenStates>
+  {
+    state === 'ok' && (
+      <div class="sh" data-share data-name={p.displayName} data-short={short} data-slug={p.slug}>
+        {!confirmed && (
+          <div class="alert alert--warning" role="note">
+            <Icon name="alert" />
+            <div>
+              <strong>{t('panel.compartir.previewTitle')}</strong>
+              {t('panel.compartir.previewBody', { domain: bare(cfg.shortBaseUrl) })}
+            </div>
+          </div>
+        )}
+
+        <div class="sh-grid">
+          <figure class="card sh-qr" data-preview={!confirmed || undefined}>
+            <div class="sh-qr__code" data-qr>
+              <Fragment set:html={svg.replace('<svg ', `<svg aria-labelledby="qr-cap" `)} />
+              {!confirmed && (
+                <span class="sh-qr__stamp" aria-hidden="true">
+                  {t('panel.compartir.previewStamp')}
+                </span>
+              )}
+            </div>
+            <figcaption id="qr-cap" class="sh-qr__cap">
+              <strong>{t('panel.compartir.qrCaption', { name: p.displayName })}</strong>
+              <span class="muted">{bare(short)}</span>
+            </figcaption>
+            <div class="row sh-dl">
+              <a class="btn btn--sm" href={`/${p.slug}/qr.svg`} download={`qr-${p.slug}.svg`}>
+                <Icon name="download" />
+                {t('panel.compartir.downloadSvg')}
+              </a>
+              <button class="btn btn--sm" type="button" data-png>
+                <Icon name="image" />
+                {t('panel.compartir.downloadPng')}
+              </button>
+            </div>
+          </figure>
+
+          <div class="stack">
+            <section class="card stack" aria-labelledby="sh-links">
+              <h2 id="sh-links" class="pn-h2">{t('panel.compartir.linksTitle')}</h2>
+              <div class="field">
+                <label class="field__label" for="sh-short">{t('panel.compartir.shortLabel')}</label>
+                <div class="sh-copy">
+                  <input id="sh-short" class="input" readonly value={short} aria-describedby="sh-short-hint" />
+                  <button class="btn btn--primary" type="button" data-copy="#sh-short">
+                    <Icon name="copy" />
+                    {t('common.actions.copy')}
+                  </button>
+                </div>
+                <span id="sh-short-hint" class="field__hint">{t('panel.compartir.shortHint')}</span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="sh-long">{t('panel.compartir.profileLabel')}</label>
+                <div class="sh-copy">
+                  <input id="sh-long" class="input" readonly value={profileUrl} aria-describedby="sh-long-hint" />
+                  <button class="btn" type="button" data-copy="#sh-long">
+                    <Icon name="copy" />
+                    {t('common.actions.copy')}
+                  </button>
+                </div>
+                <span id="sh-long-hint" class="field__hint">{t('panel.compartir.profileHint')}</span>
+              </div>
+              <div class="row">
+                <button
+                  class="btn"
+                  type="button"
+                  data-webshare
+                  data-share-title={t('profile.actions.shareTitle', { name: p.displayName })}
+                  data-share-text={t('profile.actions.shareText', { name: p.displayName })}
+                  hidden
+                >
+                  <Icon name="share" />
+                  {t('panel.compartir.webShare')}
+                </button>
+                <a class="btn btn--ghost" href={`/${p.slug}`} target="_blank" rel="noopener">
+                  <Icon name="external" />
+                  {t('panel.top.viewProfile')}
+                </a>
+              </div>
+            </section>
+
+            <section class="card stack" aria-labelledby="sh-tips">
+              <h2 id="sh-tips" class="pn-h2">{t('panel.compartir.tipsTitle')}</h2>
+              <ul class="sh-tips">
+                <li>{t('panel.compartir.tips.print')}</li>
+                <li>{t('panel.compartir.tips.slug')}</li>
+                <li>{t('panel.compartir.tips.contrast')}</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+        <p class="sr-only" data-msg-copied>{t('common.actions.copied')}</p>
+        <p class="sr-only" data-msg-copy-failed>{t('panel.compartir.copyFailed')}</p>
+        <p class="sr-only" data-msg-png>{t('panel.compartir.pngReady')}</p>
+        <template data-printable set:html={printable} />
+      </div>
+    )
+  }
+</PanelPage>
+<script>
+  import { downloadBlob, toast } from '../../components/panel/toast.ts';
+  const root = document.querySelector<HTMLElement>('[data-share]');
+  if (root) {
+    const msg = (sel: string) => root.querySelector<HTMLElement>(sel)?.textContent ?? '';
+
+    root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        const input = root.querySelector<HTMLInputElement>(btn.dataset.copy!)!;
+        try {
+          await navigator.clipboard.writeText(input.value);
+          toast({ message: msg('[data-msg-copied]') });
+        } catch {
+          input.select();
+          toast({ message: msg('[data-msg-copy-failed]'), tone: 'danger' });
+        }
+      }),
+    );
+
+    // Web Share: solo se muestra si el navegador lo soporta.
+    const ws = root.querySelector<HTMLButtonElement>('[data-webshare]');
+    if (ws && 'share' in navigator) {
+      ws.hidden = false;
+      ws.addEventListener('click', async () => {
+        try {
+          await navigator.share({ title: ws.dataset.shareTitle, text: ws.dataset.shareText, url: root.dataset.short });
+        } catch {
+          /* cancelado */
+        }
+      });
+    }
+
+    // PNG generado en el navegador a partir del SVG imprimible (printableQr): ya trae fondo blanco,
+    // zona de silencio y, si el dominio no está confirmado, la banda de vista previa. Sin peticiones.
+    root.querySelector<HTMLButtonElement>('[data-png]')?.addEventListener('click', async () => {
+      const markup = root.querySelector<HTMLTemplateElement>('template[data-printable]')?.innerHTML;
+      if (!markup) return;
+      const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(markup);
+      const ratio = vb ? Number(vb[2]) / Number(vb[1]) : 1;
+      const img = new Image();
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+      await img.decode();
+      const width = 1200;
+      const height = Math.round(width * ratio);
+      const canvas = Object.assign(document.createElement('canvas'), { width, height });
+      const ctx = canvas.getContext('2d')!;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        downloadBlob(blob, `qr-${root.dataset.slug}.png`);
+        toast({ message: msg('[data-msg-png]') });
+      }, 'image/png');
+    });
+  }
+</script>
+<style>
+  .sh {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .sh-grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+  @media (min-width: 52rem) {
+    .sh-grid {
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .sh-qr {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    text-align: center;
+  }
+  .sh-qr__code {
+    position: relative;
+    width: min(100%, 18rem);
+    aspect-ratio: 1;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: #fff;
+    color: #000;
+  }
+  .sh-qr__code :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .sh-qr__stamp {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    rotate: -12deg;
+    padding: var(--space-1) var(--space-3);
+    border: 2px solid var(--warning);
+    border-radius: var(--radius-sm);
+    background: var(--warning-soft);
+    color: var(--warning);
+    font-size: var(--text-sm);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sh-qr__cap {
+    display: grid;
+    gap: 2px;
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+  .sh-dl {
+    justify-content: center;
+  }
+  .sh-copy {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .sh-copy .input {
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+  .sh-copy .btn {
+    flex: none;
+  }
+  .sh-tips {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-5);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+</style>

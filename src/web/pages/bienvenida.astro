@@ -1,0 +1,60 @@
+---
+import { PRIVACY_VERSION, TERMS_VERSION } from '../../modules/legal.ts';
+// Alta (F1 paso 2): mayoría de edad (ADR-0016) y aceptación versionada de términos y privacidad. Sin JavaScript.
+// Con autenticación real, el formulario se envía a esta misma página (POST) y queda registrado en `user`.
+import { t } from '../../platform/i18n.ts';
+import Icon from '../components/ui/Icon.astro';
+import FocusLayout from '../layouts/FocusLayout.astro';
+
+const services = Astro.locals.services;
+const session = Astro.locals.session;
+const real = Boolean(services?.auth && services.profiles && session);
+let error: string | null = null;
+
+if (real && Astro.request.method === 'POST') {
+  // Protección CSRF: solo se aceptan envíos desde nuestro propio origen.
+  if (Astro.request.headers.get('origin') !== services!.config.publicBaseUrl) {
+    return new Response(null, { status: 403 });
+  }
+  const form = await Astro.request.formData();
+  if (form.get('adult') === '1' && form.get('terms') === TERMS_VERSION) {
+    await services!.profiles!.completeOnboarding(session!.userId, {
+      termsVersion: TERMS_VERSION,
+      privacyVersion: PRIVACY_VERSION,
+    });
+    return Astro.redirect('/continuar', 303);
+  }
+  error = t('auth.welcome.required');
+}
+---
+<FocusLayout title={t('auth.welcome.title')}>
+  <form class="stack" method={real ? 'post' : 'get'} action={real ? '/bienvenida' : '/crear'}>
+    <div class="stack" style="--stack-gap: var(--space-2)">
+      <h1>{t('auth.welcome.title')}</h1>
+      <p class="muted">{t('auth.welcome.lead')}</p>
+    </div>
+    {
+      error && (
+        <div class="alert alert--danger" role="alert">
+          <Icon name="alert" />
+          <span>{error}</span>
+        </div>
+      )
+    }
+    <div class="card stack" style="--stack-gap: var(--space-1)">
+      <label class="check">
+        <input type="checkbox" name="adult" value="1" required />
+        <span>
+          {t('auth.welcome.adult')}
+          <span class="small muted" style="display:block">{t('auth.welcome.adultHint')}</span>
+        </span>
+      </label>
+      <hr class="divider" />
+      <label class="check">
+        <input type="checkbox" name="terms" value={TERMS_VERSION} required />
+        <span set:html={t('auth.welcome.terms')} />
+      </label>
+    </div>
+    <button class="btn btn--primary btn--lg btn--block" type="submit">{t('auth.welcome.submit')}</button>
+  </form>
+</FocusLayout>

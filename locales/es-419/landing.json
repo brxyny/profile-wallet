@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "description": "Crea gratis tu tarjeta de presentación digital. Compártela por enlace o QR y deja que guarden tu contacto."
+  },
+  "hero": {
+    "eyebrow": "Gratis · sin anuncios · sin vender tus datos",
+    "title": "Tu tarjeta de presentación, siempre contigo.",
+    "lead": "Crea tu perfil profesional en unos dos minutos. Compártelo con un QR o un enlace y deja que te guarden en sus contactos.",
+    "secondary": "Ver un ejemplo",
+    "note": "Con Google o con un código a tu correo. Sin contraseñas.",
+    "previewNote": "Ejemplos ficticios con foto ilustrativa. Escanea el QR para abrir su perfil. El aspecto final depende de tu dispositivo."
+  },
+  "how": {
+    "title": "Cómo funciona",
+    "steps": {
+      "create": {
+        "title": "Crea",
+        "body": "Elige una plantilla para tu profesión, escribe tu nombre y agrega tus enlaces. Ves el resultado mientras lo armas."
+      },
+      "share": {
+        "title": "Comparte",
+        "body": "Muestra tu QR en persona o envía tu enlace. Quien lo abre no necesita instalar nada ni crear una cuenta."
+      },
+      "connect": {
+        "title": "Conecta",
+        "body": "Quien visite tu tarjeta puede guardar los datos que elegiste mostrar."
+      }
+    }
+  },
+  "templates": {
+    "title": "Una plantilla para cada oficio",
+    "lead": "Cada plantilla sugiere los enlaces que más usa tu profesión. Puedes cambiarlo todo después.",
+    "see": "Ver ejemplo de {template}"
+  },
+  "privacy": {
+    "title": "Privado desde el principio",
+    "items": {
+      "search": "Por defecto pedimos a los buscadores que no indexen tu tarjeta.",
+      "hidden": "Tu correo y tu teléfono empiezan ocultos. Tú decides qué mostrar.",
+      "draft": "Tu tarjeta queda privada hasta que decidas publicarla.",
+      "rights": "Puedes solicitar el acceso o la supresión de tus datos a la administración."
+    }
+  },
+  "wallet": {
+    "badge": "Según disponibilidad",
+    "title": "Tu tarjeta en Apple Wallet y Google Wallet",
+    "body": "Consulta la sección Wallet de tu panel para ver las opciones disponibles para tu tarjeta."
+  },
+  "free": {
+    "title": "Gratis de verdad",
+    "body": "Puedes crear y compartir una tarjeta digital. Esta instancia es gestionada por su operador.",
+    "link": "Conoce la iniciativa"
+  },
+  "final": {
+    "title": "Tu próxima presentación empieza aquí.",
+    "lead": "Tarda menos que buscar una tarjeta de papel en la billetera."
+  },
+  "cardDemo": "Ejemplo"
+}

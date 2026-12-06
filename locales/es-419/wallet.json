@@ -1,0 +1,140 @@
+{
+  "pass": {
+    "description": "Tarjeta de presentación de {name}",
+    "labels": {
+      "name": "Nombre",
+      "headline": "Profesión",
+      "organization": "Organización",
+      "profile": "Perfil",
+      "notice": "Aviso",
+      "support": "Soporte",
+      "privacy": "Privacidad"
+    },
+    "notice": "Tarjeta de presentación personal creada con {app}. No es un documento oficial ni verifica identidad.",
+    "revokedTitle": "Tarjeta desactivada",
+    "revokedBody": "Esta tarjeta ya no está activa y no contiene datos personales.",
+    "noQr": "Sin código",
+    "previewBadge": "VISTA PREVIA",
+    "photoAlt": "Foto de {name}"
+  },
+  "platforms": {
+    "apple": "Apple Wallet",
+    "google": "Google Wallet"
+  },
+  "reasons": {
+    "not_configured": "Wallet aún no está disponible: estamos terminando los trámites con Apple y Google.",
+    "domain_not_final": "Se activará cuando el dominio corto definitivo esté listo, para que el QR de tu tarjeta no cambie.",
+    "account_too_new": "Tu cuenta debe tener al menos 24 horas para crear tarjetas Wallet.",
+    "quota": "Llegaste al límite de tarjetas generadas por hoy. Vuelve a intentarlo mañana.",
+    "not_published": "Publica tu perfil para crear tu tarjeta Wallet: el QR debe abrir una página visible.",
+    "review_required": "Tu nombre u organización coincide con una marca o institución protegida. Lo revisaremos antes de habilitar la tarjeta."
+  },
+  "status": {
+    "unavailable": "No disponible",
+    "issued": "Generada",
+    "saved": "Guardado confirmado",
+    "revoked": "Desactivada"
+  },
+  "panel": {
+    "title": "Wallet",
+    "lead": "Lleva tu QR en Apple Wallet o Google Wallet para mostrarlo rápido, incluso desde la pantalla bloqueada.",
+    "states": {
+      "issued": "Generada",
+      "saved": "Guardada",
+      "revoked": "Desactivada"
+    },
+    "designNoticeTitle": "Vista de diseño.",
+    "designNotice": "Así se verá este estado cuando Wallet esté disponible. No se emitió ningún pase.",
+    "whatTitle": "Qué es y qué no es",
+    "what": {
+      "own": "Es tu propia tarjeta: sirve para mostrar tu QR. Quien lo escanea solo necesita la cámara.",
+      "noNfc": "No usa NFC ni envía datos al acercar teléfonos.",
+      "notId": "No es un documento oficial ni verifica tu identidad.",
+      "updates": "Si cambias tu nombre o tu profesión, la tarjeta se actualiza sola."
+    },
+    "apple": {
+      "add": "Añadir a Apple Wallet",
+      "hint": "Se abre en Safari de iPhone o Mac."
+    },
+    "google": {
+      "add": "Guardar en Google Wallet",
+      "hint": "Funciona en Android y en la web con tu cuenta de Google."
+    },
+    "recommended": "Recomendado para este dispositivo",
+    "issuedBody": "Generamos tu tarjeta. Cuando la guardes en tu teléfono, aquí verás «Guardado confirmado».",
+    "issuedAgain": "Volver a abrir",
+    "savedBody": "Tu teléfono confirmó que la tarjeta está guardada.",
+    "savedAt": "Confirmado {when}",
+    "revokedBody": "Desactivaste esta tarjeta. Ya no muestra tus datos.",
+    "revokedAt": "Desactivada {when}",
+    "deactivate": "Desactivar tarjeta",
+    "deactivateTitle": "¿Desactivar tu tarjeta de {platform}?",
+    "deactivateBody": "La tarjeta guardada mostrará «Tarjeta desactivada» y dejará de tener tu QR y tus datos. Puedes crear una nueva cuando quieras.",
+    "deactivateConfirm": "Desactivar",
+    "deactivated": "Tarjeta desactivada",
+    "createAgain": "Crear una nueva",
+    "previewTitle": "Así se verá tu tarjeta",
+    "previewLink": "Ver el diseño completo",
+    "unavailableNote": "Mientras tanto puedes compartir tu QR desde «Compartir y QR». No hace falta Wallet para que funcione.",
+    "photoLabel": "Incluir mi foto en la tarjeta",
+    "photoHint": "Opcional. Se ve junto a tu nombre. La tarjeta no es un documento de identidad.",
+    "previewDomainTitle": "Tarjeta de prueba.",
+    "previewDomainBody": "El dominio corto aún no es el definitivo: la tarjeta dirá «VISTA PREVIA» y su QR cambiará cuando lo sea.",
+    "issueError": "No pudimos crear la tarjeta. Revisa el estado de arriba e inténtalo de nuevo."
+  },
+  "design": {
+    "eyebrow": "Diseño · B-05",
+    "title": "Tarjetas Wallet",
+    "lead": "Ejemplos de la tarjeta del dueño en Apple Wallet y Google Wallet, con los campos y la foto opcional del pase.",
+    "noticeTitle": "Maqueta aproximada.",
+    "noticeBody": "Cada Wallet compone la tarjeta a su manera; aquí se valida el contenido, el orden y los colores. No se emitió ningún pase.",
+    "appleTitle": "Apple Wallet · pase genérico",
+    "appleLead": "Nombre como campo principal y foto opcional a la derecha, profesión y organización debajo, y el QR en la parte inferior. El reverso lleva los avisos.",
+    "front": "Frente",
+    "back": "Reverso (botón ⓘ)",
+    "backHint": "Reverso",
+    "appleFrontLabel": "Pase de Apple Wallet: {desc}",
+    "appleBackLabel": "Reverso del pase de Apple Wallet: {desc}",
+    "googleTitle": "Google Wallet · pase Generic",
+    "googleLead": "Google muestra la profesión sobre el nombre, seguida de la organización, la foto opcional y el QR.",
+    "googleFront": "Tarjeta y detalles",
+    "googleLabel": "Pase de Google Wallet de {name}",
+    "googleDetails": "Detalles de la tarjeta",
+    "qrLabel": "Código QR que abre {url}",
+    "mapTitle": "Campos y origen de cada dato",
+    "mapField": "Campo",
+    "mapValue": "Contenido",
+    "map": {
+      "passType": "Identificador propio nuevo; no es visible para la persona",
+      "appName": "Nombre de la plataforma ({app})",
+      "description": "«Tarjeta de presentación de» + nombre público",
+      "name": "Nombre público",
+      "headline": "Profesión",
+      "organization": "Organización (opcional; se contrasta con marcas protegidas)",
+      "back": "URL del perfil, aviso de que no es documento oficial, soporte y privacidad",
+      "qr": "URL corta inmutable (SHORT_BASE_URL/c/{código})",
+      "profileUrl": "URL del perfil",
+      "noPhotoApple": "Foto opcional del perfil (thumbnail), con la forma elegida",
+      "noPhotoGoogle": "Foto opcional del perfil (imagen privada en el frente)",
+      "color": "Color del tema, ajustado a contraste AA"
+    },
+    "themesTitle": "Colores por tema",
+    "themesLead": "El fondo sale del tema del perfil; el texto y las etiquetas cumplen contraste AA sobre cada color.",
+    "themeCaption": "{name} · {theme}",
+    "paletteLabel": "Colores de fondo de los pases por tema",
+    "contrast": "Contraste mínimo medido: 5,96:1 en texto y 4,97:1 en etiquetas (tema Arcilla).",
+    "revokedTitle": "Tarjeta desactivada",
+    "revokedLead": "Al desactivar o eliminar la cuenta, primero se reemplazan los datos por un texto neutro y se quita el QR; luego se anula el pase.",
+    "revokedApple": "Apple: voided, sin QR",
+    "revokedGoogle": "Google: EXPIRED, sin QR",
+    "rulesTitle": "Reglas del diseño",
+    "rules": {
+      "noPhoto": "La foto del perfil es opcional en ambos pases.",
+      "logo": "El logo es siempre el de la plataforma; las personas no pueden subir logos.",
+      "noNfc": "No se promete NFC ni intercambio al acercar teléfonos.",
+      "notId": "El reverso aclara que no es un documento oficial ni verifica identidad.",
+      "qr": "El QR usa la URL corta inmutable, nunca el slug, para que siga funcionando si cambia.",
+      "buttons": "En producción se usarán los botones oficiales de Apple y Google según sus guías de marca."
+    }
+  }
+}

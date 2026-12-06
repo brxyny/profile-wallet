@@ -1,0 +1,46 @@
+---
+import { t } from '../../../platform/i18n.ts';
+// Página de estado para 404 / 410 / 500, sin datos personales y cacheable 60 s.
+import Base from '../../layouts/Base.astro';
+import Wordmark from './Wordmark.astro';
+
+interface Props {
+  status: number;
+  title: string;
+  body: string;
+}
+const { status, title, body } = Astro.props;
+---
+<Base title={title}>
+  <main id="main" class="state">
+    <Wordmark />
+    <p class="code" aria-hidden="true">{status}</p>
+    <h1>{title}</h1>
+    <p class="muted">{body}</p>
+    <div class="row">
+      <a class="btn btn--primary" href="/">{t('profile.state.home')}</a>
+      <a class="btn btn--ghost" href="/entrar?crear=1">{t('common.cta.create')}</a>
+    </div>
+  </main>
+</Base>
+<style>
+  .state {
+    min-height: 80dvh;
+    width: min(32rem, 100% - 2 * var(--space-4));
+    margin-inline: auto;
+    display: grid;
+    align-content: center;
+    gap: var(--space-4);
+  }
+  .code {
+    font-family: var(--font-display);
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--accent);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+  }
+  h1 {
+    font-size: var(--text-2xl);
+  }
+</style>

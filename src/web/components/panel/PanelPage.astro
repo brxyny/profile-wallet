@@ -1,0 +1,27 @@
+---
+// Envoltorio de cada pantalla del panel: AppLayout + encabezado + conmutador de estados de la maqueta + toast.
+import AppLayout, { type PanelSection } from '../../layouts/AppLayout.astro';
+import DemoStateSwitch from './DemoStateSwitch.astro';
+import PanelHeader from './PanelHeader.astro';
+import PanelToast from './PanelToast.astro';
+import type { ScreenState } from './state.ts';
+import './panel.css';
+
+interface Props {
+  title: string;
+  section: PanelSection;
+  lead?: string;
+  state: ScreenState;
+  states?: ScreenState[];
+  stateLabels?: Record<string, string>;
+}
+const { title, section, lead, state, states, stateLabels } = Astro.props;
+---
+<AppLayout title={title} section={section}>
+  <DemoStateSwitch current={state} states={states} labels={stateLabels} />
+  <PanelHeader title={title} lead={lead}>
+    {Astro.slots.has('actions') && <slot name="actions" />}
+  </PanelHeader>
+  <slot />
+  <PanelToast />
+</AppLayout>

@@ -1,0 +1,285 @@
+---
+import { DEMO_WALLET_STATUS, type WalletPassState } from '../../../demo/metrics.ts';
+import { DEMO_OWNER_SLUG, DEMO_PROFILES } from '../../../demo/profiles.ts';
+import { passModel } from '../../../modules/wallet/model.ts';
+import { config } from '../../../platform/config.ts';
+import { formatRelative, t } from '../../../platform/i18n.ts';
+// Panel · Wallet (F9, CA-W5, CA-W6). Lee el estado del contrato `GET /api/v1/wallet/status`.
+// La maqueta muestra `not_configured` y no simula emisiones. Los estados "generada", "guardada" y
+// "desactivada" solo se ven con ?estado= como vista de diseño, con los botones inactivos.
+import PanelPage from '../../components/panel/PanelPage.astro';
+import ScreenStates from '../../components/panel/ScreenStates.astro';
+import { screenState } from '../../components/panel/state.ts';
+import Icon from '../../components/ui/Icon.astro';
+import ApplePass from '../../components/wallet/ApplePass.astro';
+import GooglePass from '../../components/wallet/GooglePass.astro';
+import { asPublic, ownerProfile } from '../../lib/owner.ts';
+
+// Con sesión real: estado de GET /api/v1/wallet/status y emisión real (fase D). Sin ella, la maqueta.
+const real = await ownerProfile(Astro.locals);
+const walletService = Astro.locals.services?.wallet;
+const live = Boolean(real && walletService);
+const state = screenState(Astro.url, ['generada', 'guardada', 'desactivada'], Boolean(real));
+const cfg = config();
+const p = real
+  ? asPublic(real, await Astro.locals.services!.profiles!.listLinks(Astro.locals.session!.userId))
+  : DEMO_PROFILES.find((x) => x.slug === DEMO_OWNER_SLUG)!;
+const status = live
+  ? await walletService!.status(Astro.locals.session!.userId)
+  : { ...DEMO_WALLET_STATUS, preview: false, hasPhoto: false };
+const includePhoto =
+  status.passes.map((x) => ('includePhoto' in x ? Boolean(x.includePhoto) : true)).find((v) => !v) ?? true;
+
+// Vista de diseño: estado del pase forzado para revisar el copy; nunca se marca como real.
+const designPass: Record<string, WalletPassState> = { generada: 'issued', guardada: 'saved', desactivada: 'revoked' };
+const design = designPass[state as string];
+const when = new Date(Date.now() - 2 * 3_600_000);
+
+type Platform = 'apple' | 'google';
+const platforms: Platform[] = ['apple', 'google'];
+const passOf = (pl: Platform): WalletPassState | null =>
+  design ?? status.passes.find((x) => x.platform === pl)?.status ?? null;
+const model = passModel(p, cfg, { revoked: design === 'revoked' });
+const showMain = state === 'ok' || Boolean(design);
+---
+<PanelPage
+  title={t('wallet.panel.title')}
+  lead={t('wallet.panel.lead')}
+  section="wallet"
+  state={state}
+  states={['generada', 'guardada', 'desactivada', 'loading', 'error']}
+  stateLabels={{ generada: 'wallet.panel.states.issued', guardada: 'wallet.panel.states.saved', desactivada: 'wallet.panel.states.revoked' }}
+>
+  <ScreenStates state={state} rows={2} />
+  {
+    showMain && (
+      <div class="wl" data-wallet>
+        {design && (
+          <div class="alert" role="note">
+            <Icon name="info" />
+            <div>
+              <strong>{t('wallet.panel.designNoticeTitle')}</strong> {t('wallet.panel.designNotice')}
+            </div>
+          </div>
+        )}
+
+        {live && status.preview && (
+          <div class="alert alert--warning" role="note">
+            <Icon name="alert" />
+            <div>
+              <strong>{t('wallet.panel.previewDomainTitle')}</strong> {t('wallet.panel.previewDomainBody')}
+            </div>
+          </div>
+        )}
+
+        {live && status.hasPhoto && (
+          <label class="card check wl-photo">
+            <input type="checkbox" data-photo checked={includePhoto} />
+            <span>
+              <strong>{t('wallet.panel.photoLabel')}</strong>
+              <span class="small muted" style="display:block">{t('wallet.panel.photoHint')}</span>
+            </span>
+          </label>
+        )}
+
+        <ul class="pn-grid pn-grid--2 wl-platforms" role="list">
+          {platforms.map((pl) => {
+            const st = status[pl];
+            const pass = passOf(pl);
+            const available = st.available;
+            return (
+              <li class="card stack wl-card" data-platform={pl}>
+                <div class="pn-card-head">
+                  <h2 class="pn-h2">{t(`wallet.platforms.${pl}`)}</h2>
+                  {pass === 'saved' ? (
+                    <span class="badge badge--success">{t('wallet.status.saved')}</span>
+                  ) : pass === 'issued' ? (
+                    <span class="badge badge--info">{t('wallet.status.issued')}</span>
+                  ) : pass === 'revoked' ? (
+                    <span class="badge">{t('wallet.status.revoked')}</span>
+                  ) : (
+                    !available && <span class="badge badge--warning">{t('wallet.status.unavailable')}</span>
+                  )}
+                </div>
+                <p class="wl-reco small" hidden data-reco>
+                  <Icon name="smartphone" size={14} />
+                  {t('wallet.panel.recommended')}
+                </p>
+
+                {!pass && !available && st.reason && <p>{t(`wallet.reasons.${st.reason}`)}</p>}
+                {pass === 'issued' && <p>{t('wallet.panel.issuedBody')}</p>}
+                {pass === 'saved' && (
+                  <p>
+                    {t('wallet.panel.savedBody')}{' '}
+                    <span class="muted">{t('wallet.panel.savedAt', { when: formatRelative(when) })}</span>
+                  </p>
+                )}
+                {pass === 'revoked' && (
+                  <p>
+                    {t('wallet.panel.revokedBody')}{' '}
+                    <span class="muted">{t('wallet.panel.revokedAt', { when: formatRelative(when) })}</span>
+                  </p>
+                )}
+
+                <div class="row">
+                  {pass === 'saved' || pass === 'issued' ? (
+                    <>
+                      {(pass === 'issued' || live) && (
+                        <button
+                          class="btn"
+                          type="button"
+                          data-issue={live && available ? pl : undefined}
+                          disabled={!(live && available) || undefined}
+                        >
+                          <Icon name="wallet" />
+                          {t('wallet.panel.issuedAgain')}
+                        </button>
+                      )}
+                      {!live && (
+                        <button class="btn btn--danger" type="button" data-deactivate={pl} disabled={Boolean(design) || undefined}>
+                          {t('wallet.panel.deactivate')}
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <button
+                      class="btn btn--ink"
+                      type="button"
+                      data-issue={live && available ? pl : undefined}
+                      disabled={!(live && available) || undefined}
+                      aria-describedby={`wl-hint-${pl}`}
+                    >
+                      <Icon name="wallet" />
+                      {pass === 'revoked' ? t('wallet.panel.createAgain') : t(`wallet.panel.${pl}.add`)}
+                    </button>
+                  )}
+                </div>
+                <p class="field__hint" id={`wl-hint-${pl}`}>
+                  {t(`wallet.panel.${pl}.hint`)}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+
+        {!design && !live && <p class="small muted">{t('wallet.panel.unavailableNote')}</p>}
+        <p class="sr-only" data-msg-error>{t('wallet.panel.issueError')}</p>
+
+        <section class="pn-section" aria-labelledby="wl-prev">
+          <div class="pn-card-head">
+            <h2 id="wl-prev" class="pn-h2">{t('wallet.panel.previewTitle')}</h2>
+            <a class="small" href="/diseno/wallet">{t('wallet.panel.previewLink')}</a>
+          </div>
+          <div class="wl-prev">
+            <ApplePass model={model} size="sm" photo={p.avatar} photoShape={p.theme.avatarShape} photoVisible={includePhoto} preview={status.preview} />
+            <GooglePass model={model} size="sm" photo={p.avatar} photoVisible={includePhoto} preview={status.preview} />
+          </div>
+        </section>
+
+        <section class="card stack" aria-labelledby="wl-what">
+          <h2 id="wl-what" class="pn-h2">{t('wallet.panel.whatTitle')}</h2>
+          <ul class="wl-what">
+            <li><Icon name="qr" size={18} />{t('wallet.panel.what.own')}</li>
+            <li><Icon name="x" size={18} />{t('wallet.panel.what.noNfc')}</li>
+            <li><Icon name="shield" size={18} />{t('wallet.panel.what.notId')}</li>
+            <li><Icon name="refresh" size={18} />{t('wallet.panel.what.updates')}</li>
+          </ul>
+        </section>
+      </div>
+    )
+  }
+</PanelPage>
+<script>
+  import { api, failedToast } from '../../components/panel/api.ts';
+  import { toast } from '../../components/panel/toast.ts';
+
+  document.querySelector<HTMLInputElement>('[data-photo]')?.addEventListener('change', (event) => {
+    const visible = (event.currentTarget as HTMLInputElement).checked;
+    for (const photo of document.querySelectorAll<HTMLElement>('[data-wallet-photo]')) photo.hidden = !visible;
+  });
+
+  // Emisión real (fase D): Apple descarga el .pkpass navegando a él; Google abre su página de guardado.
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-issue]')) {
+    btn.addEventListener('click', async () => {
+      const platform = btn.dataset.issue;
+      const includePhoto = document.querySelector<HTMLInputElement>('[data-photo]')?.checked ?? false;
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      const r =
+        platform === 'apple'
+          ? await api<{ downloadUrl: string }>('POST', '/api/v1/wallet/apple/pass', { includePhoto })
+          : await api<{ saveUrl: string }>('POST', '/api/v1/wallet/google/save-url', { includePhoto });
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      if (!r.ok) {
+        if (r.status === 401) return;
+        if (r.data.code?.startsWith('wallet_')) {
+          return toast({ message: document.querySelector('[data-msg-error]')?.textContent ?? '', tone: 'danger' });
+        }
+        return failedToast(r);
+      }
+      const data = r.data as { downloadUrl?: string; saveUrl?: string };
+      window.location.assign((data.downloadUrl ?? data.saveUrl)!);
+    });
+  }
+
+  // Detecta la plataforma para destacar una opción; ambas siguen accesibles (F9).
+  const ua = navigator.userAgent;
+  const isApple = /iPhone|iPad|Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|CriOS|Android/.test(ua);
+  const isAndroid = /Android/.test(ua);
+  const target = isApple ? 'apple' : isAndroid ? 'google' : null;
+  if (target) {
+    document.querySelector<HTMLElement>(`[data-platform="${target}"] [data-reco]`)?.removeAttribute('hidden');
+  }
+</script>
+<style>
+  .wl {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .wl-photo {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .wl-platforms {
+    list-style: none;
+    padding: 0;
+  }
+  .wl-card {
+    align-content: start;
+  }
+  .wl-reco {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--info);
+    font-weight: 600;
+  }
+  .wl-prev {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    align-items: flex-start;
+  }
+  .wl-prev > :global(*) {
+    flex: 0 1 16rem;
+  }
+  .wl-what {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .wl-what li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: var(--space-3);
+    align-items: start;
+    font-size: var(--text-sm);
+  }
+  .wl-what :global(svg) {
+    margin-top: 2px;
+    color: var(--ink-3);
+  }
+</style>

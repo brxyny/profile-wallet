@@ -1,0 +1,176 @@
+---
+import { config } from '../../platform/config.ts';
+import { t } from '../../platform/i18n.ts';
+import Wordmark from '../components/site/Wordmark.astro';
+// Páginas institucionales: landing, preguntas, legales, apoyar, sobre PoloCreativo.
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  index?: boolean;
+  narrow?: boolean;
+}
+const { title, description, index, narrow } = Astro.props;
+const cfg = config();
+const year = new Date().getFullYear();
+---
+<Base title={title} description={description} index={index}>
+  <header class="site-header">
+    <div class="wrap">
+      <Wordmark />
+      <nav aria-label={t('common.nav.label')}>
+        <a href="/preguntas" class="hide-sm">{t('common.nav.faq')}</a>
+        <a data-session-nav="guest" href="/entrar">{t('common.nav.login')}</a>
+        <a data-session-nav="guest" class="btn btn--primary btn--sm" href="/entrar?crear=1">{t('common.cta.create')}</a>
+        <a data-session-nav="profile" href="/panel" hidden>{t('common.nav.panel')}</a>
+        <a data-session-nav="profile" class="btn btn--primary btn--sm" href="/panel/compartir" hidden>{t('common.nav.card')}</a>
+        <a data-session-nav="onboarding" class="btn btn--primary btn--sm" href="/continuar" hidden>{t('common.actions.continue')}</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class:list={['site-main', { narrow }]}>
+    <slot />
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-brand">
+        <Wordmark size="sm" />
+        <p class="muted small">{t('common.footer.tagline')}</p>
+      </div>
+      <nav aria-label={t('common.footer.label')} class="foot-links">
+        <a href="/preguntas">{t('common.nav.faq')}</a>
+        <a href="/privacidad">{t('common.nav.privacy')}</a>
+        <a href="/terminos">{t('common.nav.terms')}</a>
+        {cfg.complaintsUrl && <a href={cfg.complaintsUrl} rel="noopener">{t('legal.claimsBookLabel')}</a>}
+        <a href="/privacidad/mis-datos">{t('common.nav.myData')}</a>
+        <a href="/apoyar">{t('common.nav.support')}</a>
+        <a href="/acerca">{t('common.nav.about')}</a>
+      </nav>
+      <p class="foot-legal small muted">
+        © {year} · <a href={cfg.attributionUrl} rel="noopener">{t('common.attribution')}</a>
+      </p>
+    </div>
+  </footer>
+</Base>
+<script>
+  import { siteSessionMode } from '../lib/site-session-nav.ts';
+
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-session-nav]');
+  let request: AbortController | undefined;
+
+  async function refreshSessionNav() {
+    if (!links.length) return;
+    request?.abort();
+    const controller = new AbortController();
+    request = controller;
+    try {
+      const res = await fetch('/api/v1/me/summary', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (!res.ok) return;
+      const mode = siteSessionMode(await res.json());
+      if (controller.signal.aborted) return;
+      for (const link of links) link.hidden = link.dataset.sessionNav !== mode;
+    } catch {
+      // La sesión real sigue en el servidor; si falla la red, se conserva
+      // el menú anterior. /entrar y las rutas privadas deciden el destino.
+    }
+  }
+
+  void refreshSessionNav();
+  window.addEventListener('pageshow', refreshSessionNav);
+  window.addEventListener('focus', refreshSessionNav);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void refreshSessionNav();
+  });
+</script>
+<style>
+  .wrap {
+    width: min(var(--w-page), 100% - 2 * var(--space-4));
+    margin-inline: auto;
+  }
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .site-header .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 60px;
+  }
+  .site-header nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .site-header nav [hidden] {
+    display: none;
+  }
+  .site-header nav a:not(.btn) {
+    text-decoration: none;
+    color: var(--ink-2);
+    padding-block: var(--space-2);
+  }
+  .site-header nav a:not(.btn):hover {
+    color: var(--ink);
+  }
+  @media (max-width: 30rem) {
+    .hide-sm {
+      display: none;
+    }
+  }
+  .site-main {
+    min-height: 60dvh;
+  }
+  .site-main.narrow {
+    width: min(var(--w-content), 100% - 2 * var(--space-4));
+    margin-inline: auto;
+    padding-block: var(--space-12) var(--space-16);
+  }
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-10) var(--space-12);
+    margin-top: var(--space-16);
+  }
+  .site-footer .wrap {
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (min-width: 48rem) {
+    .site-footer .wrap {
+      grid-template-columns: 1fr 2fr;
+    }
+    .foot-legal {
+      grid-column: 1 / -1;
+    }
+  }
+  .foot-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--space-2) var(--space-6);
+    font-size: var(--text-sm);
+  }
+  .foot-links a {
+    color: var(--ink-2);
+    text-decoration: none;
+    padding-block: var(--space-1);
+  }
+  .foot-links a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+  .foot-legal a {
+    color: inherit;
+  }
+</style>

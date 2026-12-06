@@ -1,0 +1,45 @@
+---
+// Marca provisional: el nombre sale de APP_NAME (D-01 pendiente). El símbolo es una tarjeta con esquina doblada.
+import { config } from '../../../platform/config.ts';
+
+interface Props {
+  href?: string;
+  size?: 'sm' | 'md';
+}
+const { href = '/', size = 'md' } = Astro.props;
+const name = config().appName;
+---
+<a class:list={['wordmark', `wordmark--${size}`]} href={href} aria-label={name}>
+  <svg viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+    <path d="M3 3h20l6 6v12H3z" fill="var(--accent)" />
+    <path d="M23 3v6h6z" fill="var(--ink)" opacity=".85" />
+    <rect x="7" y="13" width="10" height="2.2" rx="1.1" fill="var(--accent-ink)" />
+    <rect x="7" y="17" width="6" height="2.2" rx="1.1" fill="var(--accent-ink)" opacity=".7" />
+  </svg>
+  <span>{name}</span>
+</a>
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 620;
+    font-size: var(--text-lg);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    min-height: var(--tap);
+  }
+  .wordmark svg {
+    width: 30px;
+    height: 23px;
+  }
+  .wordmark--sm {
+    font-size: var(--text-md);
+  }
+  .wordmark--sm svg {
+    width: 24px;
+    height: 18px;
+  }
+</style>

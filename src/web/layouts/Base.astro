@@ -1,0 +1,65 @@
+---
+// Documento HTML base. Todas las páginas lo usan (directa o indirectamente).
+import '@fontsource-variable/fraunces';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/ui.css';
+import { config } from '../../platform/config.ts';
+import { LOCALE, t } from '../../platform/i18n.ts';
+import DemoBanner from '../components/site/DemoBanner.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Por defecto toda página es noindex salvo que se indique (ADR-0007/CA-20). */
+  index?: boolean;
+  /** 'auto' respeta el sistema; 'light' o 'dark' fijan el modo (perfil público). */
+  theme?: 'auto' | 'light' | 'dark';
+  canonical?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'profile';
+  bodyClass?: string;
+  /** Oculta el aviso de maqueta (p. ej. dentro de vistas incrustadas). */
+  hideDemoBanner?: boolean;
+}
+const {
+  title,
+  description,
+  index = false,
+  theme = 'auto',
+  canonical,
+  ogType = 'website',
+  bodyClass,
+  hideDemoBanner,
+} = Astro.props;
+const cfg = config();
+const fullTitle = title === cfg.appName ? title : t('common.meta.title', { page: title, app: cfg.appName });
+---
+<!doctype html>
+<html lang={LOCALE} data-theme={theme === 'auto' ? undefined : theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    {!index && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={cfg.appName} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="color-scheme" content={theme === 'auto' ? 'light dark' : theme} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f3ec" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131416" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">{t('common.a11y.skip')}</a>
+    {cfg.demoMode && !hideDemoBanner && <DemoBanner />}
+    <slot />
+    {cfg.sourceRepositoryUrl && <footer class="small muted" style="padding: 1rem; text-align: center"><a href={cfg.sourceRepositoryUrl} rel="noopener">{t('common.sourceCode')}</a></footer>}
+  </body>
+</html>

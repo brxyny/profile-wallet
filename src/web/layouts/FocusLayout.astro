@@ -1,0 +1,71 @@
+---
+import Wordmark from '../components/site/Wordmark.astro';
+// Pantallas de tarea única (entrar, bienvenida, onboarding): sin navegación que distraiga.
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  wide?: boolean;
+}
+const { title, wide } = Astro.props;
+---
+<Base title={title}>
+  <div class="focus">
+    <header class="focus__top">
+      <Wordmark size="sm" />
+      <slot name="top" />
+    </header>
+    <main id="main" class:list={['focus__main', { wide }]}>
+      <slot />
+    </main>
+  </div>
+</Base>
+<style>
+  .focus {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  .focus__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+  }
+  .focus__main {
+    width: min(26rem, 100% - 2 * var(--space-4));
+    margin: var(--space-6) auto var(--space-16);
+  }
+  .focus__main.wide {
+    width: min(68rem, 100% - 2 * var(--space-4));
+  }
+  .focus__main :global(h1) {
+    font-size: var(--text-3xl);
+  }
+  .focus__main :global(.auth__or) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+  }
+  .focus__main :global(.auth__or::before),
+  .focus__main :global(.auth__or::after) {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--line);
+  }
+  .focus__main :global(.demo-hint) {
+    display: block;
+    white-space: normal;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  .focus__main :global(.inline-ico) {
+    display: inline;
+    vertical-align: -2px;
+  }
+</style>

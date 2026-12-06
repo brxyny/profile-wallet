@@ -1,0 +1,138 @@
+---
+import { DEMO_USAGE } from '../../../demo/admin.ts';
+import { formatNumber, formatRelative, LOCALE, t } from '../../../platform/i18n.ts';
+// Admin · Uso y costos (CA-17): OTP del día, almacenamiento, tamaño de la base y pases emitidos.
+import AdminShell from '../../components/admin/AdminShell.astro';
+import ScreenStates from '../../components/panel/ScreenStates.astro';
+import { screenState } from '../../components/panel/state.ts';
+import Icon from '../../components/ui/Icon.astro';
+
+const state = screenState(Astro.url);
+const u = DEMO_USAGE;
+const nf = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const bytes = (b: number) =>
+  b >= 1024 ** 3
+    ? t('admin.usage.units.gb', { n: nf.format(b / 1024 ** 3) })
+    : t('admin.usage.units.mb', { n: nf.format(b / 1024 ** 2) });
+const pct = (a: number, b: number) => Math.min(100, Math.round((a / b) * 100));
+const otpPct = pct(u.otpToday, u.otpDailyQuota);
+const storagePct = pct(u.storageBytes, u.storageQuotaBytes);
+const meters = [
+  { id: 'otp', icon: 'mail', value: formatNumber(u.otpToday), of: formatNumber(u.otpDailyQuota), pct: otpPct },
+  { id: 'storage', icon: 'image', value: bytes(u.storageBytes), of: bytes(u.storageQuotaBytes), pct: storagePct },
+] as const;
+---
+<AdminShell title={t('admin.usage.title')} lead={t('admin.usage.lead')} section="usage" state={state} states={['loading', 'error']}>
+  <ScreenStates state={state} rows={3} />
+  {
+    state === 'ok' && (
+      <div class="stack" style="--stack-gap: var(--space-6)">
+        <p class="small muted">
+          {t('admin.usage.generated', { when: formatRelative(new Date(u.generatedAt)) })}
+        </p>
+        <div class="pn-grid pn-grid--2">
+          {meters.map((m) => (
+            <section class="card stack" style="--stack-gap: var(--space-3)" aria-labelledby={`us-${m.id}`}>
+              <div class="pn-card-head">
+                <h2 id={`us-${m.id}`} class="pn-h2" style="font-size: var(--text-lg)">
+                  {t(`admin.usage.${m.id}.title`)}
+                </h2>
+                <Icon name={m.icon} size={20} />
+              </div>
+              <p class="pn-stat__value">{m.value}</p>
+              <meter
+                class="us-meter"
+                min="0"
+                max="100"
+                low="60"
+                high="80"
+                optimum="0"
+                value={m.pct}
+                aria-labelledby={`us-${m.id}`}
+                aria-describedby={`us-${m.id}-d`}
+              />
+              <p id={`us-${m.id}-d`} class="small muted">
+                {t(`admin.usage.${m.id}.of`, { of: m.of, pct: m.pct })}
+              </p>
+              {m.pct >= 80 && (
+                <div class="alert alert--warning" role="status">
+                  <Icon name="alert" />
+                  <div>{t('admin.usage.alert80')}</div>
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+
+        <ul class="pn-stats" role="list">
+          <li class="pn-stat">
+            <span class="pn-stat__label">{t('admin.usage.db')}</span>
+            <span class="pn-stat__value">{bytes(u.dbBytes)}</span>
+          </li>
+          <li class="pn-stat">
+            <span class="pn-stat__label">{t('admin.usage.profiles')}</span>
+            <span class="pn-stat__value">{formatNumber(u.publishedProfiles)}</span>
+          </li>
+          <li class="pn-stat">
+            <span class="pn-stat__label">{t('admin.usage.outboxPending')}</span>
+            <span class="pn-stat__value">{formatNumber(u.outboxPending)}</span>
+          </li>
+          <li class="pn-stat">
+            <span class="pn-stat__label">{t('admin.usage.outboxDead')}</span>
+            <span class="pn-stat__value">{formatNumber(u.outboxDead)}</span>
+            {u.outboxDead > 0 && <span class="pn-stat__foot"><span class="badge badge--danger">{t('admin.usage.needsReview')}</span></span>}
+          </li>
+        </ul>
+
+        <section class="card stack" aria-labelledby="us-wallet">
+          <div class="pn-card-head">
+            <h2 id="us-wallet" class="pn-h2" style="font-size: var(--text-lg)">{t('admin.usage.wallet.title')}</h2>
+            {!u.walletConfigured && <span class="badge badge--warning">{t('wallet.status.unavailable')}</span>}
+          </div>
+          <table class="us-table">
+            <thead>
+              <tr>
+                <th scope="col"><span class="sr-only">{t('admin.usage.wallet.platform')}</span></th>
+                <th scope="col">{t('admin.usage.wallet.issued')}</th>
+                <th scope="col">{t('admin.usage.wallet.saved')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(['apple', 'google'] as const).map((pl) => (
+                <tr>
+                  <th scope="row">{t(`wallet.platforms.${pl}`)}</th>
+                  <td>{formatNumber(u.passesIssued[pl])}</td>
+                  <td>{formatNumber(u.passesSavedConfirmed[pl])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!u.walletConfigured && <p class="small muted">{t('wallet.reasons.not_configured')}</p>}
+        </section>
+      </div>
+    )
+  }
+</AdminShell>
+<style>
+  .us-meter {
+    width: 100%;
+    height: 10px;
+  }
+  .us-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .us-table th,
+  .us-table td {
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--line);
+    text-align: left;
+  }
+  .us-table thead th {
+    border-top: 0;
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+</style>

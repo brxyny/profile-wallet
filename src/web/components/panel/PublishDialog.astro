@@ -1,0 +1,92 @@
+---
+import { t } from '../../../platform/i18n.ts';
+// Confirmación de publicación (F1 paso 5 / HU-05) y de despublicación.
+// Con sesión real llama a la API y recarga la página; en la maqueta solo muestra el toast.
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  live?: boolean;
+}
+const { live = false } = Astro.props;
+---
+<dialog class="dialog" id="dlg-publish" aria-labelledby="dlg-publish-title" data-live={live ? '1' : undefined}>
+  <div class="dialog__head">
+    <h2 id="dlg-publish-title">{t('panel.publish.title')}</h2>
+    <button class="btn btn--ghost btn--icon" type="button" data-close aria-label={t('common.a11y.close')}>
+      <Icon name="x" />
+    </button>
+  </div>
+  <div class="dialog__body">
+    <div class="alert alert--warning">
+      <Icon name="globe" />
+      <div>
+        <p>{t('panel.publish.body')}</p>
+        <a href="/privacidad#publicacion" class="small" target="_blank" rel="noopener">
+          {t('legal.publicationNoticeLink')}
+        </a>
+      </div>
+    </div>
+    <div class="row" style="justify-content: flex-end">
+      <button class="btn" type="button" data-close>{t('panel.publish.keepDraft')}</button>
+      <button class="btn btn--primary" type="button" data-confirm="publish">{t('panel.publish.confirm')}</button>
+    </div>
+  </div>
+</dialog>
+{
+  live && (
+    <dialog class="dialog" id="dlg-unpublish" aria-labelledby="dlg-unpublish-title" data-live="1">
+      <div class="dialog__head">
+        <h2 id="dlg-unpublish-title">{t('panel.unpublish.title')}</h2>
+        <button class="btn btn--ghost btn--icon" type="button" data-close aria-label={t('common.a11y.close')}>
+          <Icon name="x" />
+        </button>
+      </div>
+      <div class="dialog__body">
+        <p>{t('panel.unpublish.body')}</p>
+        <div class="row" style="justify-content: flex-end">
+          <button class="btn" type="button" data-close>{t('panel.unpublish.keep')}</button>
+          <button class="btn btn--danger" type="button" data-confirm="unpublish">
+            {t('panel.unpublish.confirm')}
+          </button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+<script>
+  import { t } from '../../../platform/i18n.ts';
+  import { api, failedToast } from './api.ts';
+  import { demoSaved } from './toast.ts';
+
+  const ACTIONS = {
+    publish: { url: '/api/v1/profile/publish', body: { acknowledgedPublic: true }, done: 'panel.publish.done' },
+    unpublish: { url: '/api/v1/profile/unpublish', body: {}, done: 'panel.unpublish.done' },
+  } as const;
+
+  for (const name of Object.keys(ACTIONS) as (keyof typeof ACTIONS)[]) {
+    const dlg = document.querySelector<HTMLDialogElement>(`#dlg-${name}`);
+    if (!dlg) continue;
+    for (const b of document.querySelectorAll<HTMLElement>(`[data-open="${name}"]`)) {
+      b.addEventListener('click', () => dlg.showModal());
+    }
+    dlg.addEventListener('click', async (ev) => {
+      const el = ev.target as Element;
+      if (el === dlg || el.closest('[data-close]')) return dlg.close();
+      const confirm = el.closest<HTMLButtonElement>('[data-confirm]');
+      if (!confirm) return;
+      const action = ACTIONS[name];
+      if (dlg.dataset.live !== '1') {
+        dlg.close();
+        return demoSaved(t(action.done));
+      }
+      confirm.disabled = true;
+      confirm.setAttribute('aria-busy', 'true');
+      const r = await api('POST', action.url, action.body);
+      if (r.ok) return window.location.reload();
+      confirm.disabled = false;
+      confirm.removeAttribute('aria-busy');
+      dlg.close();
+      if (r.status !== 401) failedToast(r);
+    });
+  }
+</script>

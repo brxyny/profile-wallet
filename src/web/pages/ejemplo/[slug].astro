@@ -1,0 +1,27 @@
+---
+import { config } from '../../../platform/config.ts';
+import { t } from '../../../platform/i18n.ts';
+import ProfileView from '../../components/profile/ProfileView.astro';
+import StatePage from '../../components/site/StatePage.astro';
+import Base from '../../layouts/Base.astro';
+import { exampleProfile, exampleUrl } from '../../lib/example-profile.ts';
+import { MISSING_CACHE, PROFILE_CACHE } from '../../lib/public-profile.ts';
+
+const p = exampleProfile(Astro.params.slug ?? '');
+Astro.response.headers.set('cache-control', p ? PROFILE_CACHE : MISSING_CACHE);
+if (!p) Astro.response.status = 404;
+---
+{
+  p ? (
+    <Base title={`${p.displayName} · ${t('profile.sample.badge')}`} description={t('profile.sample.note', { template: t(`common.templates.${p.template}`) })} theme={p.theme.mode} canonical={exampleUrl(config(), p.slug)}>
+      <main id="main"><ProfileView profile={p} example /></main>
+      <div class="toast" data-toast hidden role="status" aria-live="polite"></div>
+    </Base>
+  ) : (
+    <StatePage status={404} title={t('profile.state.notFoundTitle')} body={t('profile.state.notFoundBody')} />
+  )
+}
+<script>
+  import { initProfile } from '../../lib/profile-client.ts';
+  initProfile();
+</script>

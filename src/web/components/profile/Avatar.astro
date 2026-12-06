@@ -1,0 +1,32 @@
+---
+import type { AvatarShape } from '../../../modules/profiles/catalog.ts';
+import { initials } from '../../lib/format.ts';
+
+interface Props {
+  name: string;
+  shape: AvatarShape;
+  src?: { src: string; srcset: string } | null;
+  size?: number;
+}
+const { name, shape, src, size = 96 } = Astro.props;
+---
+{
+  src ? (
+    <img
+      class:list={['pf-avatar', `pf-avatar--${shape}`]}
+      src={src.src}
+      srcset={src.srcset}
+      sizes={`${size}px`}
+      width={size}
+      height={size}
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+  ) : (
+    <span class:list={['pf-avatar', 'pf-avatar--initials', `pf-avatar--${shape}`]} style={`--size:${size}px`} aria-hidden="true">
+      {initials(name)}
+    </span>
+  )
+}

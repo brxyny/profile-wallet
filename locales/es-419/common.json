@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "title": "{page} · {app}"
+  },
+  "a11y": {
+    "skip": "Saltar al contenido",
+    "close": "Cerrar",
+    "menu": "Menú",
+    "loading": "Cargando…"
+  },
+  "demo": {
+    "title": "Maqueta.",
+    "body": "Datos de ejemplo de personas ficticias. Nada se guarda ni se envía.",
+    "sample": "Perfil de ejemplo",
+    "notSent": "Modo maqueta: no se envió nada.",
+    "live": {
+      "title": "Entorno de desarrollo.",
+      "body": "Las cuentas y perfiles que crees se guardan en la base local; los perfiles de ejemplo son ficticios."
+    }
+  },
+  "nav": {
+    "label": "Principal",
+    "faq": "Preguntas",
+    "login": "Entrar",
+    "panel": "Mi panel",
+    "card": "Mi tarjeta",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "myData": "Mis datos compartidos",
+    "support": "Apoyar el proyecto",
+    "about": "Sobre el proyecto"
+  },
+  "cta": {
+    "create": "Crear mi tarjeta",
+    "createFree": "Crear mi tarjeta gratis",
+    "seeExample": "Ver un ejemplo"
+  },
+  "footer": {
+    "label": "Enlaces del sitio",
+    "tagline": "Tu tarjeta de presentación digital. Gratis, sin anuncios y sin vender tus datos."
+  },
+  "attribution": "Con tecnología de código abierto",
+  "qrPreviewBand": "VISTA PREVIA · NO IMPRIMIR",
+  "actions": {
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "continue": "Continuar",
+    "back": "Atrás",
+    "close": "Cerrar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "retry": "Reintentar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "add": "Agregar",
+    "send": "Enviar",
+    "download": "Descargar"
+  },
+  "status": {
+    "draft": "Borrador",
+    "published": "Publicado",
+    "unpublished": "Despublicado",
+    "suspended": "Suspendido",
+    "propagating": "Propagando…"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo en unos segundos.",
+    "network": "No hay conexión. Revisa tu red e inténtalo otra vez.",
+    "rateLimited": "Demasiados intentos. Vuelve a intentarlo en {minutes} min.",
+    "rateLimitedLater": "Demasiados intentos. Vuelve a intentarlo más tarde.",
+    "sendFailed": "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.",
+    "required": "Este campo es obligatorio.",
+    "email": "Escribe un correo válido, por ejemplo nombre@dominio.com.",
+    "tooLong": "Máximo {max} caracteres."
+  },
+  "notFound": {
+    "title": "No encontramos esta página",
+    "body": "Puede que el enlace esté mal escrito o que la página se haya movido."
+  },
+  "serverError": {
+    "title": "Tuvimos un problema",
+    "body": "No es tu culpa. Vuelve a intentarlo en unos minutos."
+  },
+  "theme": {
+    "light": "Claro",
+    "dark": "Oscuro",
+    "auto": "Automático"
+  },
+  "templates": {
+    "general": "General",
+    "desarrollador": "Desarrollador",
+    "fotografo": "Fotógrafo",
+    "disenador": "Diseñador",
+    "estudiante": "Estudiante",
+    "emprendedor": "Emprendedor",
+    "independiente": "Independiente"
+  },
+  "presets": {
+    "arcilla": "Arcilla",
+    "tinta": "Tinta",
+    "bosque": "Bosque",
+    "mar": "Mar",
+    "grafito": "Grafito",
+    "ciruela": "Ciruela"
+  },
+  "avatarShape": {
+    "circle": "Círculo",
+    "rounded": "Redondeado",
+    "square": "Cuadrado"
+  },
+  "sourceCode": "Código fuente (AGPL-3.0)"
+}

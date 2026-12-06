@@ -1,0 +1,36 @@
+node_modules/
+dist/
+.astro/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+# Secretos y material Wallet: nunca en el repositorio
+*.pem
+*.p12
+*.pfx
+*.p8
+*.jks
+*.keystore
+*.cer
+# Excepción: certificados PÚBLICOS de Apple (raíz y WWDR G4), necesarios para firmar; no son secretos.
+!src/modules/wallet/apple/certs/*.cer
+*.key
+*.pkpass
+*service-account*.json
+secrets/
+# Copias operativas y material privado de bases de datos.
+backups/
+*.dump
+*.sql.gz
+*.pass
+# Fotos subidas en desarrollo (MEDIA_STORE=disk)
+data/
+# Pases de prueba generados por npm run wallet:sample
+out/
+.DS_Store
+Thumbs.db
+
+# Salidas regenerables del spike (contienen rutas locales)
+spikes/**/test-output/

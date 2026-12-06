@@ -1,0 +1,233 @@
+/* Onboarding (isla React): estilos globales con prefijo .ob */
+.ob {
+  display: grid;
+  gap: var(--space-8);
+}
+@media (min-width: 60rem) {
+  .ob {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+    gap: var(--space-12);
+  }
+}
+.ob__form {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 34rem;
+  width: 100%;
+}
+.ob__body h1:focus {
+  outline: none;
+}
+.ob__progress {
+  display: grid;
+  gap: var(--space-2);
+}
+.ob__progress ol {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+.ob__progress li {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--line);
+}
+.ob__progress li[data-done],
+.ob__progress li[aria-current] {
+  background: var(--accent);
+}
+.ob__step-name {
+  font-weight: 700;
+  font-size: var(--text-sm);
+  color: var(--accent);
+}
+.ob__nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-top: var(--space-2);
+}
+.ob__nav > .btn--primary,
+.ob__finish {
+  margin-left: auto;
+}
+.ob__finish {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+.ob__slug-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.5em;
+  margin-top: calc(-1 * var(--space-2));
+}
+.ob__slug-status[data-state="available"] {
+  color: var(--success);
+}
+.ob__slug-status[data-state="taken"],
+.ob__slug-status[data-state="reserved"],
+.ob__slug-status[data-state="invalid"] {
+  color: var(--danger);
+}
+.ob__templates {
+  display: grid;
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+}
+@media (min-width: 36rem) {
+  .ob__templates {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.ob__tpl {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+}
+.ob__tpl input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.ob__tpl:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.ob__tpl:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.ob__tpl > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+.ob__tpl-ico {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+}
+.ob__tpl-ico svg {
+  width: 20px;
+  height: 20px;
+}
+.ob__group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ob__link {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.ob__link-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+.ob__photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ob__photo--empty {
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+.ob__aside {
+  display: grid;
+  gap: var(--space-3);
+}
+.ob__toggle {
+  justify-self: start;
+}
+.ob__aside:not([data-open]) .ob__sticky {
+  display: none;
+}
+@media (min-width: 60rem) {
+  .ob__toggle {
+    display: none;
+  }
+  .ob__aside .ob__sticky {
+    display: block !important;
+    position: sticky;
+    top: var(--space-6);
+  }
+}
+.ob__sticky .pf-preview,
+.ob__inline-preview .pf-preview {
+  border: 1px solid var(--line);
+  max-height: 44rem;
+  overflow: hidden;
+}
+.ob-done {
+  max-width: 30rem;
+  margin-inline: auto;
+}
+.ob-done h1:focus {
+  outline: none;
+}
+.ob-done__qr {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8);
+  background: #fff;
+  color: #1b1c20;
+}
+.ob-done__code {
+  width: min(240px, 70vw);
+  aspect-ratio: 1;
+}
+.ob-done__code svg {
+  width: 100%;
+  height: 100%;
+}
+.ob-done__url {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: #474a52;
+  word-break: break-all;
+  text-align: center;
+}
+.ob-done__warn {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+}
+.ob-done__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+}

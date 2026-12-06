@@ -1,0 +1,57 @@
+---
+import { DEMO_OWNER_PRIVATE } from '../../../demo/metrics.ts';
+import { DEMO_OWNER_SLUG, DEMO_PROFILES } from '../../../demo/profiles.ts';
+import { t } from '../../../platform/i18n.ts';
+// Panel · Editor de perfil (HU-03, HU-12). Con sesión real, datos de la base; sin ella, la maqueta.
+import PanelPage from '../../components/panel/PanelPage.astro';
+import ProfileEditor from '../../components/panel/ProfileEditor.tsx';
+import ScreenStates from '../../components/panel/ScreenStates.astro';
+import { screenState } from '../../components/panel/state.ts';
+import { ownerProfile } from '../../lib/owner.ts';
+
+const real = await ownerProfile(Astro.locals);
+const state = screenState(Astro.url, [], Boolean(real));
+const links = real ? await Astro.locals.services!.profiles!.listLinks(Astro.locals.session!.userId) : null;
+
+const demo = DEMO_PROFILES.find((x) => x.slug === DEMO_OWNER_SLUG)!;
+const priv = DEMO_OWNER_PRIVATE;
+const p = real ?? demo;
+const contact = real
+  ? real.contact
+  : {
+      email: priv.contactEmail,
+      phoneE164: priv.phoneE164,
+      showEmail: priv.showEmail,
+      showPhone: priv.showPhone,
+      whatsappEnabled: priv.whatsappEnabled,
+    };
+const previewLinks = links ? links.filter((l) => l.visible) : demo.links;
+---
+<PanelPage title={t('panel.perfil.title')} lead={t('panel.perfil.lead')} section="perfil" state={state} states={['loading', 'error']}>
+  <ScreenStates state={state} rows={3} />
+  {
+    state === 'ok' && (
+      <ProfileEditor
+        client:load
+        live={Boolean(real)}
+        initialAvatar={real?.avatar?.url256 ?? null}
+        initial={{
+          displayName: p.displayName,
+          headline: p.headline ?? '',
+          bio: p.bio ?? '',
+          organization: p.organization ?? '',
+          locationText: p.locationText ?? '',
+          template: p.template,
+          contactEmail: contact.email ?? '',
+          phone: contact.phoneE164 ?? '',
+        }}
+        preview={{
+          theme: p.theme,
+          links: previewLinks,
+          acceptsContacts: real ? real.acceptsContacts : priv.acceptsContacts,
+        }}
+        visibility={{ showEmail: contact.showEmail, showPhone: contact.showPhone, whatsapp: contact.whatsappEnabled }}
+      />
+    )
+  }
+</PanelPage>

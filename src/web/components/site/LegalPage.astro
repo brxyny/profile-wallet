@@ -1,0 +1,71 @@
+---
+import { PRIVACY_VERSION, TERMS_VERSION } from '../../../modules/legal.ts';
+import { formatDate, t, tree } from '../../../platform/i18n.ts';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+interface Props {
+  ns: 'privacy' | 'terms';
+}
+interface Section {
+  id?: string;
+  h: string;
+  p: string[];
+  links?: { label: string; href: string }[];
+}
+
+const { ns } = Astro.props;
+const sections = tree<Section[]>(`legal.${ns}.sections`);
+const version = ns === 'terms' ? TERMS_VERSION : PRIVACY_VERSION;
+const versionLabel = formatDate(new Date(`${version}T12:00:00`));
+Astro.response.headers.set('cache-control', 'public, max-age=0, s-maxage=3600');
+---
+<SiteLayout title={t(`legal.${ns}.title`)} description={t(`legal.${ns}.lead`)} narrow>
+  <article class="legal stack" style="--stack-gap: var(--space-6)">
+    <header class="stack" style="--stack-gap: var(--space-3)">
+      <h1>{t(`legal.${ns}.title`)}</h1>
+      <p class="lead">{t(`legal.${ns}.lead`)}</p>
+      <p class="small muted">{t('legal.version', { date: versionLabel })}</p>
+    </header>
+    {
+      sections.map((s, i) => (
+        <section id={s.id} class="stack" style="--stack-gap: var(--space-2)">
+          <h2>
+            {i + 1}. {s.h}
+          </h2>
+          {s.p.map((paragraph) => <p>{paragraph}</p>)}
+          {s.links && (
+            <ul>
+              {s.links.map((link) => (
+                <li><a href={link.href}>{link.label}</a></li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))
+    }
+  </article>
+</SiteLayout>
+<style>
+  h1 {
+    font-size: var(--text-3xl);
+  }
+  .lead {
+    font-size: var(--text-lg);
+    color: var(--ink-2);
+  }
+  h2 {
+    font-size: var(--text-xl);
+  }
+  section {
+    scroll-margin-block-start: 5rem;
+  }
+  section ul {
+    padding-inline-start: var(--space-5);
+  }
+  section a {
+    text-decoration: underline;
+  }
+  section p {
+    color: var(--ink-2);
+  }
+</style>

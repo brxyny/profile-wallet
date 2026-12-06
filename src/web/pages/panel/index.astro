@@ -1,0 +1,340 @@
+---
+import { DEMO_CONTACTS } from '../../../demo/contacts.ts';
+import { DEMO_LINK_CLICKS, DEMO_METRICS, DEMO_OWNER_STATE, DEMO_VIEWS_BY_DAY } from '../../../demo/metrics.ts';
+import { DEMO_OWNER_SLUG, DEMO_PROFILES } from '../../../demo/profiles.ts';
+import { config } from '../../../platform/config.ts';
+import { contactsService } from '../../../modules/contacts/service.ts';
+import { formatDate, formatNumber, formatRelative, LOCALE, t } from '../../../platform/i18n.ts';
+import MetricBadge from '../../components/panel/MetricBadge.astro';
+// Panel · Resumen (F4, HU-16, ADR-0008). Estado del perfil y métricas de 7 días.
+import PanelPage from '../../components/panel/PanelPage.astro';
+import PublishDialog from '../../components/panel/PublishDialog.astro';
+import ScreenStates from '../../components/panel/ScreenStates.astro';
+import { screenState } from '../../components/panel/state.ts';
+import Icon from '../../components/ui/Icon.astro';
+import { ownerProfile } from '../../lib/owner.ts';
+
+const real = await ownerProfile(Astro.locals);
+const live = Boolean(real);
+const state = screenState(Astro.url, ['borrador', 'propagando'], live);
+const owner = real ?? DEMO_PROFILES.find((p) => p.slug === DEMO_OWNER_SLUG)!;
+const cfg = config();
+// Con sesión real: estado de la base. Despublicado se trata como borrador (solo lo ve su dueño).
+const status = real ? real.status : state === 'borrador' ? 'draft' : 'published';
+const isDraft = status === 'draft' || status === 'unpublished';
+const suspended = status === 'suspended';
+// El bucle del outbox (F-04) aún no existe: con datos reales no se muestra "propagando".
+const propagating = !live && (state === 'propagando' || DEMO_OWNER_STATE.purgePending);
+const noData = state === 'empty' || isDraft;
+const updatedAt = new Date(real ? real.updatedAt : DEMO_OWNER_STATE.updatedAt);
+const profileUrl = `${cfg.publicBaseUrl}/${owner.slug}`;
+const newContacts = (live ? await contactsService(Astro.locals.services!.db!).list(Astro.locals.session!.userId) : DEMO_CONTACTS).filter((c) => c.status === 'new').length;
+
+const max = Math.max(...DEMO_VIEWS_BY_DAY.map((d) => d.count), 1);
+const weekday = new Intl.DateTimeFormat(LOCALE, { weekday: 'short' });
+const viewsTotal = DEMO_VIEWS_BY_DAY.reduce((a, d) => a + d.count, 0);
+// Métricas de ejemplo: solo en la maqueta (con datos reales la sección dice que aún no existen).
+const demoLinks = real ? [] : (owner as (typeof DEMO_PROFILES)[number]).links;
+const topLinks = DEMO_LINK_CLICKS.map((c) => ({ ...c, link: demoLinks.find((l) => l.id === c.linkId) })).filter(
+  (c) => c.link,
+);
+const delta = (cur: number, prev: number) => (prev === 0 ? null : Math.round(((cur - prev) / prev) * 100));
+---
+<PanelPage
+  title={t('panel.resumen.title')}
+  lead={t('panel.resumen.lead', { name: owner.displayName.split(' ')[0]! })}
+  section="resumen"
+  state={state}
+  states={['borrador', 'propagando', 'empty', 'loading', 'error']}
+  stateLabels={{ borrador: 'panel.resumen.states.draft', propagando: 'panel.resumen.states.propagating' }}
+>
+  <ScreenStates state={state} rows={4} />
+  {
+    (state === 'ok' || state === 'empty' || isDraft || state === 'propagando') && (
+      <>
+        <section class="card pn-section" aria-labelledby="st-title">
+          <div class="pn-card-head">
+            <h2 id="st-title" class="pn-h2">{t('panel.resumen.status.title')}</h2>
+            <div class="row" style="--row-gap: var(--space-2)">
+              {suspended ? (
+                <span class="badge badge--danger">{t('common.status.suspended')}</span>
+              ) : isDraft ? (
+                <span class="badge badge--warning">
+                  {t(status === 'unpublished' ? 'common.status.unpublished' : 'common.status.draft')}
+                </span>
+              ) : (
+                <span class="badge badge--success">{t('common.status.published')}</span>
+              )}
+              {propagating && !isDraft && (
+                <span class="badge badge--info" role="status">
+                  {t('common.status.propagating')}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {suspended ? (
+            <div class="alert alert--danger" role="note">
+              <Icon name="alert" />
+              <div>{t('panel.resumen.status.suspendedBody')}</div>
+            </div>
+          ) : isDraft ? (
+            <div class="stack">
+              <p>
+                {t(status === 'unpublished' ? 'panel.resumen.status.unpublishedBody' : 'panel.resumen.status.draftBody')}
+              </p>
+              <div class="row">
+                <button class="btn btn--primary" type="button" data-open="publish">
+                  <Icon name="globe" />
+                  {t('panel.resumen.status.publish')}
+                </button>
+                <a class="btn" href="/panel/perfil">
+                  <Icon name="pencil" />
+                  {t('panel.resumen.status.keepEditing')}
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div class="stack">
+              <p>
+                <time datetime={updatedAt.toISOString()} title={formatDate(updatedAt)}>
+                  {t('panel.resumen.status.updated', { when: formatRelative(updatedAt) })}
+                </time>
+              </p>
+              {propagating && (
+                <div class="alert">
+                  <Icon name="clock" />
+                  <div>
+                    <strong>{t('panel.resumen.status.propagatingTitle')}</strong>
+                    {t('panel.resumen.status.propagatingBody')}
+                  </div>
+                </div>
+              )}
+              <p class="small">
+                <span class="muted">{t('panel.resumen.status.address')}</span>{' '}
+                <a href={`/${owner.slug}`} target="_blank" rel="noopener">
+                  {profileUrl.replace(/^https?:\/\//, '')}
+                </a>
+              </p>
+              <div class="row">
+                <a class="btn btn--primary" href="/panel/compartir">
+                  <Icon name="qr" />
+                  {t('panel.resumen.status.share')}
+                </a>
+                <a class="btn" href="/panel/perfil">
+                  <Icon name="pencil" />
+                  {t('panel.resumen.status.edit')}
+                </a>
+                <a class="btn btn--ghost" href={`/${owner.slug}`} target="_blank" rel="noopener">
+                  <Icon name="external" />
+                  {t('panel.top.viewProfile')}
+                </a>
+                {live && (
+                  <button class="btn btn--ghost" type="button" data-open="unpublish">
+                    <Icon name="eye-off" />
+                    {t('panel.unpublish.open')}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section class="pn-section" aria-labelledby="m-title">
+          <div class="pn-card-head">
+            <h2 id="m-title" class="pn-h2">{t('panel.resumen.metrics.title')}</h2>
+            <span class="small muted">{t('panel.resumen.metrics.range')}</span>
+          </div>
+
+          {live && !isDraft ? (
+            <div class="empty">
+              <Icon name="chart" />
+              <h3>{t('panel.resumen.metrics.soonTitle')}</h3>
+              <p>{t('panel.resumen.metrics.soonBody')}</p>
+            </div>
+          ) : noData ? (
+            <div class="empty">
+              <Icon name="chart" />
+              <h3>{t(isDraft ? 'panel.resumen.metrics.draftTitle' : 'panel.resumen.metrics.emptyTitle')}</h3>
+              <p>{t(isDraft ? 'panel.resumen.metrics.draftBody' : 'panel.resumen.metrics.emptyBody')}</p>
+              {!isDraft && (
+                <a class="btn btn--primary" href="/panel/compartir">
+                  <Icon name="qr" />
+                  {t('panel.resumen.status.share')}
+                </a>
+              )}
+            </div>
+          ) : (
+            <>
+              <ul class="pn-stats" role="list">
+                {DEMO_METRICS.map((m) => {
+                  const d = delta(m.total, m.previous);
+                  return (
+                    <li class="pn-stat">
+                      <span class="pn-stat__label">{t(`panel.resumen.metrics.names.${m.id}`)}</span>
+                      <span class="pn-stat__value">{formatNumber(m.total)}</span>
+                      <span class="pn-stat__foot">
+                        <MetricBadge precision={m.precision} />
+                        {d !== null && (
+                          <span>
+                            {t(d >= 0 ? 'panel.resumen.metrics.up' : 'panel.resumen.metrics.down', {
+                              pct: Math.abs(d),
+                            })}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div class="pn-grid pn-grid--2">
+                <figure class="card stack" style="--stack-gap: var(--space-3)">
+                  <figcaption class="pn-card-head">
+                    <h3 class="pn-h2" style="font-size: var(--text-lg)">{t('panel.resumen.metrics.viewsByDay')}</h3>
+                    <MetricBadge precision="approx" />
+                  </figcaption>
+                  <ol class="bars" aria-label={t('panel.resumen.metrics.chartLabel', { total: viewsTotal })}>
+                    {DEMO_VIEWS_BY_DAY.map((d) => (
+                      <li>
+                        <span class="bar" style={`--v:${d.count / max}`} aria-hidden="true" />
+                        <span class="bar-n">{formatNumber(d.count)}</span>
+                        <span class="bar-d">{weekday.format(new Date(d.day))}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </figure>
+
+                <div class="card stack" style="--stack-gap: var(--space-3)">
+                  <div class="pn-card-head">
+                    <h3 class="pn-h2" style="font-size: var(--text-lg)">{t('panel.resumen.metrics.topLinks')}</h3>
+                    <MetricBadge precision="approx" />
+                  </div>
+                  <ol class="top">
+                    {topLinks.map((c) => (
+                      <li>
+                        <span class="top-label">{c.link!.label}</span>
+                        <span class="top-n">{t('panel.resumen.metrics.clicks', { count: c.count })}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <a class="small" href="/panel/enlaces">{t('panel.resumen.metrics.manageLinks')}</a>
+                </div>
+              </div>
+
+              <p class="small muted">{t('panel.resumen.metrics.note')}</p>
+            </>
+          )}
+        </section>
+
+        <section class="pn-section" aria-labelledby="q-title">
+          <h2 id="q-title" class="pn-h2">{t('panel.resumen.shortcuts.title')}</h2>
+          <ul class="pn-grid pn-grid--3 shortcuts" role="list">
+            <li>
+              <a class="card sc" href="/panel/contactos">
+                <Icon name="inbox" />
+                <strong>{t('panel.nav.contactos')}</strong>
+                <span class="small muted">
+                  {newContacts > 0
+                      ? t('panel.resumen.shortcuts.newContacts', { count: newContacts })
+                      : t('panel.resumen.shortcuts.noNewContacts')}
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="card sc" href="/panel/apariencia">
+                <Icon name="droplet" />
+                <strong>{t('panel.nav.apariencia')}</strong>
+                <span class="small muted">{t(`common.presets.${owner.theme.preset}`)}</span>
+              </a>
+            </li>
+            <li>
+              <a class="card sc" href="/panel/wallet">
+                <Icon name="wallet" />
+                <strong>{t('panel.nav.wallet')}</strong>
+                <span class="small muted">{t('panel.resumen.shortcuts.walletSoon')}</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </>
+    )
+  }
+  <PublishDialog live={live} />
+</PanelPage>
+<style>
+  .bars {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-2);
+    align-items: end;
+    height: 9rem;
+  }
+  .bars li {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    height: 100%;
+    gap: 2px;
+  }
+  .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 2rem;
+    height: calc(var(--v) * 100%);
+    min-height: 3px;
+    border-radius: 4px 4px 0 0;
+    background: var(--accent);
+  }
+  .bar-n {
+    font-size: var(--text-xs);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-d {
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+  .top {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+    counter-reset: top;
+  }
+  .top li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .top-label {
+    overflow-wrap: anywhere;
+  }
+  .top-n {
+    color: var(--ink-3);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .shortcuts {
+    list-style: none;
+    padding: 0;
+  }
+  .sc {
+    display: grid;
+    gap: var(--space-1);
+    height: 100%;
+    text-decoration: none;
+  }
+  .sc :global(svg) {
+    width: 22px;
+    height: 22px;
+    color: var(--accent);
+    margin-bottom: var(--space-1);
+  }
+  .sc:hover {
+    border-color: var(--line-strong);
+  }
+</style>

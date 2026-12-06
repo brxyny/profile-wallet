@@ -1,0 +1,480 @@
+{
+  "nav": {
+    "label": "Panel",
+    "resumen": "Resumen",
+    "perfil": "Perfil",
+    "enlaces": "Enlaces",
+    "apariencia": "Apariencia",
+    "compartir": "Compartir y QR",
+    "wallet": "Wallet",
+    "contactos": "Contactos",
+    "cuenta": "Privacidad y cuenta",
+    "logout": "Cerrar sesión"
+  },
+  "top": {
+    "viewProfile": "Ver perfil"
+  },
+  "common": {
+    "saved": "Cambios guardados",
+    "savedPropagation": "Cambios guardados. Se verán en tu perfil en unos segundos.",
+    "demoNote": "Modo maqueta: no se guardó nada.",
+    "errorTitle": "No pudimos cargar esta sección.",
+    "errorBody": "Revisa tu conexión y vuelve a intentarlo. Tus datos no se perdieron.",
+    "unsaved": "Tienes cambios sin guardar",
+    "noChanges": "Sin cambios pendientes",
+    "optional": "opcional",
+    "preview": "Vista previa",
+    "previewOf": "Vista previa del perfil de {name}",
+    "showPreview": "Ver vista previa",
+    "hidePreview": "Ocultar vista previa",
+    "confirm": "Confirmar",
+    "undo": "Deshacer",
+    "soon": "Esta función llega en una próxima entrega.",
+    "errors": {
+      "generic": "No pudimos guardar el cambio. Inténtalo de nuevo en unos segundos.",
+      "network": "No hay conexión. Tus cambios no se guardaron; inténtalo otra vez.",
+      "rate_limited": "Hiciste muchos cambios seguidos. Espera {minutes} min y vuelve a intentarlo.",
+      "slug_change_limit": "Ya usaste los 3 cambios de dirección de estos 30 días. Podrás cambiarla de nuevo en {days} días.",
+      "slug_unavailable": "Esa dirección ya no está disponible. Prueba con otra.",
+      "url_invalid": "El enlace no es válido: usa una dirección https:// completa.",
+      "url_blocked": "No aceptamos enlaces a ese sitio.",
+      "too_many_links": "Llegaste al máximo de enlaces.",
+      "validation_failed": "Revisa los datos: hay un campo que no es válido.",
+      "profile_suspended": "Tu perfil está suspendido y no se puede modificar.",
+      "unsupported_image": "No pudimos leer la imagen. Usa una foto JPG, PNG o WebP (sin animación).",
+      "image_too_large": "La foto pesa más de 5 MB. Prueba con una más liviana.",
+      "payload_too_large": "La foto pesa más de 5 MB. Prueba con una más liviana."
+    }
+  },
+  "demoStates": {
+    "label": "Estados de esta pantalla",
+    "title": "Maqueta · ver estado",
+    "ok": "Normal",
+    "empty": "Vacío",
+    "loading": "Cargando",
+    "error": "Error"
+  },
+  "metrics": {
+    "approx": "aprox.",
+    "confirmed": "confirmado",
+    "approxHint": "Cifra estimada: los bloqueadores y las cachés pueden alterarla.",
+    "confirmedHint": "Dato registrado en el servidor."
+  },
+  "publish": {
+    "title": "Publicar tu perfil",
+    "body": "Al publicar tu tarjeta, quien la encuentre por enlace o QR podrá verla, compartirla y guardar los datos visibles. Puedes revisar tu preferencia de indexación en Privacidad y cuenta.",
+    "confirm": "Publicar mi perfil",
+    "keepDraft": "Seguir como borrador",
+    "done": "Tu perfil está publicado"
+  },
+  "unpublish": {
+    "open": "Despublicar",
+    "title": "¿Despublicar tu perfil?",
+    "body": "Tu enlace y tu QR dejarán de mostrar tu tarjeta hasta que vuelvas a publicarla. No se borra nada.",
+    "keep": "Mantener publicado",
+    "confirm": "Despublicar",
+    "done": "Tu perfil ya no es público"
+  },
+  "resumen": {
+    "title": "Resumen",
+    "lead": "Hola, {name}. Así va tu tarjeta.",
+    "states": {
+      "draft": "Borrador",
+      "propagating": "Propagando"
+    },
+    "status": {
+      "title": "Estado del perfil",
+      "draftBody": "Tu perfil es un borrador: solo tú puedes verlo. Publícalo cuando esté listo.",
+      "unpublishedBody": "Tu perfil está despublicado: tu enlace y tu QR no muestran nada. Publícalo de nuevo cuando quieras.",
+      "suspendedBody": "Tu perfil está suspendido mientras revisamos un reporte. Escríbenos si crees que es un error.",
+      "publish": "Publicar mi perfil",
+      "keepEditing": "Seguir editando",
+      "updated": "Actualizado {when}",
+      "propagatingTitle": "Tus cambios se están propagando.",
+      "propagatingBody": "Durante unos minutos algunas personas aún pueden ver la versión anterior.",
+      "address": "Tu dirección:",
+      "share": "Compartir mi tarjeta",
+      "edit": "Editar perfil"
+    },
+    "metrics": {
+      "title": "Últimos 7 días",
+      "range": "Hasta hoy",
+      "names": {
+        "view": "Visitas",
+        "qr_open": "Aperturas por QR",
+        "link_click": "Clics en enlaces",
+        "vcard_download": "Contactos guardados",
+        "contact_received": "Contactos recibidos"
+      },
+      "up": "↑ {pct} % vs. semana anterior",
+      "down": "↓ {pct} % vs. semana anterior",
+      "viewsByDay": "Visitas por día",
+      "chartLabel": "Visitas por día en los últimos 7 días, {total} en total",
+      "topLinks": "Enlaces más visitados",
+      "clicks_one": "{count} clic",
+      "clicks_other": "{count} clics",
+      "manageLinks": "Administrar enlaces",
+      "note": "«Contactos guardados» cuenta las descargas de tu vCard, no si la persona la guardó en su agenda. Las cifras «aprox.» excluyen bots conocidos y no usan cookies.",
+      "emptyTitle": "Todavía no hay visitas",
+      "emptyBody": "Comparte tu enlace o tu QR y aquí verás cuántas personas abren tu tarjeta.",
+      "draftTitle": "Las métricas empiezan al publicar",
+      "soonTitle": "Las métricas llegan pronto",
+      "soonBody": "Todavía no registramos visitas ni clics. Cuando se activen, aquí verás los últimos 7 días.",
+      "draftBody": "Mientras tu perfil sea un borrador nadie más puede verlo."
+    },
+    "shortcuts": {
+      "title": "Atajos",
+      "newContacts_one": "{count} contacto nuevo",
+      "newContacts_other": "{count} contactos nuevos",
+      "noNewContacts": "Sin contactos nuevos",
+      "walletSoon": "Próximamente"
+    }
+  },
+  "perfil": {
+    "title": "Perfil",
+    "lead": "Lo que ve quien abre tu tarjeta. Los cambios se publican al guardar.",
+    "avatar": {
+      "title": "Foto",
+      "uploading": "Subiendo…",
+      "saved": "Foto actualizada. Se verá en tu perfil en unos segundos.",
+      "removed": "Quitamos tu foto. Tu tarjeta mostrará tus iniciales.",
+      "alt": "Tu foto de perfil",
+      "upload": "Subir foto",
+      "change": "Cambiar foto",
+      "remove": "Quitar foto",
+      "hint": "JPG, PNG o WebP de hasta 5 MB. Si no subes una, mostramos tus iniciales.",
+      "badType": "Usa una imagen JPG, PNG o WebP.",
+      "tooBig": "La imagen pesa más de 5 MB."
+    },
+    "who": {
+      "title": "Quién eres"
+    },
+    "fields": {
+      "displayName": "Nombre público",
+      "headline": "Profesión o especialidad",
+      "bio": "Presentación breve",
+      "organization": "Organización",
+      "locationText": "Ubicación",
+      "template": "Plantilla",
+      "contactEmail": "Correo de contacto",
+      "phone": "Teléfono"
+    },
+    "hints": {
+      "headline": "Por ejemplo: Diseñadora UX, Contador independiente.",
+      "organization": "Empresa, estudio o universidad.",
+      "locationText": "Solo la ciudad o la región, nunca tu dirección.",
+      "template": "Cambia el orden y las secciones que se destacan.",
+      "phone": "Formato internacional, por ejemplo +51 987 654 321."
+    },
+    "placeholders": {
+      "phone": "+51 987 654 321"
+    },
+    "errors": {
+      "phone": "Escribe el número con el código de país, por ejemplo +51 987 654 321."
+    },
+    "contact": {
+      "title": "Datos de contacto",
+      "lead": "Guardarlos aquí no los publica: tú decides qué se muestra.",
+      "manage": "Elegir qué se muestra",
+      "visible": "Se muestra en tu perfil.",
+      "hidden": "No se muestra en tu perfil."
+    }
+  },
+  "enlaces": {
+    "title": "Enlaces",
+    "lead": "Tus redes, proyectos y documentos, en el orden que prefieras.",
+    "help": "Para reordenar, arrastra el asa o enfócala y usa las flechas ↑ ↓.",
+    "add": "Agregar enlace",
+    "addFirst": "Agregar mi primer enlace",
+    "addSubmit": "Agregar",
+    "full": "Llegaste al máximo de {max} enlaces. Elimina uno para agregar otro.",
+    "emptyTitle": "Aún no tienes enlaces",
+    "emptyBody": "Agrega tu LinkedIn, tu portafolio o tu sitio para que te encuentren.",
+    "newTitle": "Nuevo enlace",
+    "editTitle": "Editar enlace",
+    "handle": "Mover «{label}», posición {pos} de {total}",
+    "moveUp": "Subir «{label}»",
+    "moveDown": "Bajar «{label}»",
+    "hide": "Ocultar «{label}»",
+    "edit": "Editar «{label}»",
+    "delete": "Eliminar «{label}»",
+    "moved": "«{label}» ahora está en la posición {pos} de {total}.",
+    "hiddenNow": "«{label}» ya no se muestra en tu perfil.",
+    "shownNow": "«{label}» vuelve a mostrarse en tu perfil.",
+    "hiddenBadge": "Oculto",
+    "deleted": "Se eliminó «{label}».",
+    "deleteTitle": "¿Eliminar este enlace?",
+    "deleteBody": "«{label}» dejará de verse en tu perfil. Esta acción no se puede deshacer.",
+    "contactNote": "Tu correo, teléfono y WhatsApp no son enlaces: se muestran desde Privacidad y cuenta.",
+    "fields": {
+      "kind": "Tipo",
+      "platform": "Plataforma",
+      "label": "Texto del enlace",
+      "url": "Dirección (URL)",
+      "description": "Descripción"
+    },
+    "hints": {
+      "url": "Debe empezar con https://."
+    },
+    "placeholders": {
+      "url": "https://"
+    },
+    "kinds": {
+      "link": "Enlace",
+      "social": "Red social",
+      "project": "Proyecto",
+      "portfolio": "Portafolio",
+      "document": "Documento",
+      "cta": "Botón principal"
+    },
+    "platforms": {
+      "none": "Ninguna",
+      "website": "Sitio web",
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "gitlab": "GitLab",
+      "behance": "Behance",
+      "dribbble": "Dribbble",
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "x": "X",
+      "facebook": "Facebook",
+      "calendly": "Agenda en línea",
+      "whatsapp_business": "WhatsApp Business",
+      "document": "Documento"
+    },
+    "urlErrors": {
+      "required": "Escribe la dirección del enlace.",
+      "invalid": "Esta dirección no es válida.",
+      "https": "Usa una dirección segura que empiece con https://.",
+      "scheme": "Solo se permiten enlaces web que empiecen con https://.",
+      "ip": "No se permiten direcciones IP; usa un dominio.",
+      "host": "Revisa el dominio, por ejemplo ejemplo.com.",
+      "tooLong": "La dirección es demasiado larga."
+    }
+  },
+  "apariencia": {
+    "title": "Apariencia",
+    "lead": "Elige colores y estilo. Todos los temas cumplen contraste accesible.",
+    "preset": "Tema de color",
+    "presetHint": "Se aplica a botones, detalles y a tu tarjeta Wallet.",
+    "mode": "Modo",
+    "modeHint": "«Automático» sigue la configuración del teléfono de quien te visita.",
+    "shape": "Forma de la foto",
+    "contrast": "Los colores se ajustan solos para mantener el contraste AA en modo claro y oscuro."
+  },
+  "compartir": {
+    "title": "Compartir y QR",
+    "lead": "Tu QR y tus enlaces para compartir en persona, en redes o impresos.",
+    "states": {
+      "draft": "Borrador"
+    },
+    "draftTitle": "Publica tu perfil para compartirlo",
+    "draftBody": "Mientras sea un borrador, el QR y el enlace llevan a una página no disponible.",
+    "previewTitle": "Vista previa: no lo imprimas todavía.",
+    "previewBody": "El dominio corto ({domain}) aún no es el definitivo. Cuando lo sea, tu QR cambiará una sola vez y luego será permanente.",
+    "previewStamp": "Vista previa",
+    "qrCaption": "QR de {name}",
+    "downloadSvg": "Descargar SVG",
+    "downloadPng": "Descargar PNG",
+    "pngReady": "QR descargado en PNG",
+    "linksTitle": "Tus enlaces",
+    "shortLabel": "Enlace corto",
+    "shortHint": "Es el que lleva tu QR. Nunca cambia, aunque cambies tu dirección.",
+    "profileLabel": "Enlace del perfil",
+    "profileHint": "Más fácil de leer. Si cambias tu dirección, el anterior seguirá redirigiendo.",
+    "webShare": "Compartir…",
+    "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo a mano.",
+    "tipsTitle": "Consejos",
+    "tips": {
+      "print": "Para imprimir usa el SVG: se ve nítido a cualquier tamaño. Deja un margen blanco alrededor.",
+      "slug": "El QR lleva tu enlace corto, así que sigue funcionando si cambias tu dirección.",
+      "contrast": "Imprime el QR oscuro sobre fondo claro; al revés, muchas cámaras no lo leen."
+    }
+  },
+  "contactos": {
+    "title": "Contactos",
+    "lead": "Personas que compartieron sus datos contigo desde tu tarjeta.",
+    "filterLabel": "Filtrar contactos",
+    "filters": {
+      "all": "Bandeja",
+      "new": "Nuevos",
+      "archived": "Archivados"
+    },
+    "emptyFilter": {
+      "all": "No hay contactos en la bandeja.",
+      "new": "No tienes contactos nuevos.",
+      "archived": "No tienes contactos archivados."
+    },
+    "badges": {
+      "new": "Nuevo",
+      "verified": "Verificado",
+      "deletedAccount": "Cuenta eliminada"
+    },
+    "newSr": "Nuevo:",
+    "exportVcf": "Exportar vCard",
+    "exportCsv": "Exportar CSV",
+    "exported_one": "Se exportó {count} contacto",
+    "exported_other": "Se exportaron {count} contactos",
+    "exportNote": "Esa copia queda en tu dispositivo, fuera de la plataforma.",
+    "soonTitle": "La bandeja de contactos llega pronto",
+    "soonBody": "Cuando esté lista, las personas podrán dejarte sus datos desde tu tarjeta y los verás aquí.",
+    "emptyTitle": "Aún no recibiste contactos",
+    "emptyBody": "Cuando alguien comparta sus datos desde tu tarjeta, aparecerá aquí.",
+    "closedTitle": "No estás recibiendo contactos.",
+    "closedBody": "El botón «Compartir mi contacto» no se muestra en tu perfil.",
+    "closedLink": "Cambiar",
+    "outsideNote": "Si exportas un contacto o lo guardas en tu teléfono, esa copia queda fuera de la plataforma y ya no podemos borrarla por ti.",
+    "fields": {
+      "headline": "Profesión",
+      "organization": "Organización",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "received": "Recibido",
+      "message": "Mensaje"
+    },
+    "verifiedHint": "Lo compartió con su cuenta iniciada y su correo verificado.",
+    "unverifiedHint": "Lo compartió sin iniciar sesión: los datos no están verificados.",
+    "deletedHint": "Esta persona eliminó su cuenta. Su contacto se conserva porque te lo compartió a ti.",
+    "saveVcard": "Guardar vCard",
+    "privateNote": "Nota privada (solo tú la ves)",
+    "saveNote": "Guardar nota",
+    "archive": "Archivar",
+    "unarchive": "Mover a la bandeja",
+    "archived": "{name} pasó a archivados",
+    "unarchived": "{name} volvió a la bandeja",
+    "deleteTitle": "¿Eliminar este contacto?",
+    "deleteBody": "Se borrarán para siempre los datos de {name}. No se puede deshacer.",
+    "deleteConfirm": "Eliminar definitivamente",
+    "deleted": "Se eliminó el contacto de {name}",
+    "csv": {
+      "name": "Nombre",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "organization": "Organización",
+      "headline": "Profesión",
+      "message": "Mensaje",
+      "verified": "Verificado",
+      "receivedAt": "Recibido"
+    }
+  },
+  "cuenta": {
+    "title": "Privacidad y cuenta",
+    "lead": "Decide qué se ve de ti y administra tu cuenta.",
+    "visibility": {
+      "title": "Qué se muestra en tu perfil",
+      "lead": "Todo empieza apagado. Solo se publica lo que actives.",
+      "email": "Mostrar mi correo",
+      "emailHint": "Aparece un botón para escribirte. También se incluye en tu vCard.",
+      "emailMissing": "Primero agrega un correo de contacto en Perfil.",
+      "phone": "Mostrar mi teléfono",
+      "phoneHint": "Aparece un botón para llamarte. También se incluye en tu vCard.",
+      "phoneMissing": "Primero agrega un teléfono en Perfil.",
+      "whatsapp": "Mostrar botón de WhatsApp",
+      "whatsappHint": "Usa tu teléfono; necesita que el teléfono esté visible.",
+      "editData": "Editar correo y teléfono"
+    },
+    "index": {
+      "title": "Buscadores",
+      "label": "Permitir que mi perfil aparezca en buscadores",
+      "hint": "Apagado, solo llega quien tiene tu enlace o tu QR.",
+      "newProfile": "Los perfiles nuevos esperan 7 días antes de aparecer en buscadores."
+    },
+    "contacts": {
+      "title": "Intercambio de contactos",
+      "accept": "Recibir contactos",
+      "acceptHint": "Muestra «Compartir mi contacto» en tu perfil.",
+      "notify": "Avisarme por correo",
+      "notifyHint": "Te escribimos cuando alguien comparte sus datos contigo."
+    },
+    "slug": {
+      "title": "Tu dirección",
+      "current": "Dirección actual:",
+      "warning": "Tu enlace anterior seguirá redirigiendo y nadie más podrá usarlo. Tus QR y tarjetas Wallet seguirán funcionando.",
+      "new": "Nueva dirección",
+      "hint": "De {min} a {max} caracteres: letras minúsculas, números y guiones.",
+      "checking": "Comprobando…",
+      "normalized": "Se usará «{slug}».",
+      "available": "Disponible.",
+      "mine": "Disponible: fue tu dirección anterior y vuelve a ser tuya.",
+      "errors": {
+        "short": "Es demasiado corta.",
+        "long": "Es demasiado larga.",
+        "chars": "Usa solo letras minúsculas, números y guiones.",
+        "dash": "No puede empezar ni terminar con guion, ni tener dos seguidos.",
+        "reserved": "Esta dirección está reservada.",
+        "taken": "Esta dirección ya está en uso.",
+        "same": "Es tu dirección actual."
+      },
+      "left_one": "Te queda {count} cambio en los próximos 30 días.",
+      "left_other": "Te quedan {count} cambios en los próximos 30 días.",
+      "submit": "Cambiar dirección",
+      "confirmTitle": "¿Cambiar tu dirección?",
+      "confirmBody": "Pasarás de /{from} a /{to}.",
+      "changed": "Tu dirección ahora es /{slug}"
+    },
+    "otp": {
+      "send": "Enviarme un código",
+      "sent": "Por seguridad, escribe el código de 6 dígitos que enviamos a {email}.",
+      "demo": "Maqueta: no se envió ningún correo; escribe cualquier código de 6 dígitos.",
+      "label": "Código",
+      "invalid": "El código tiene 6 dígitos."
+    },
+    "export": {
+      "title": "Exportar mis datos",
+      "lead": "Descarga en formatos abiertos todo lo que guardamos de ti.",
+      "open": "Exportar mis datos",
+      "contains": "El archivo ZIP incluye:",
+      "files": {
+        "profile": {
+          "name": "perfil.json",
+          "desc": "tus datos de perfil y configuración"
+        },
+        "links": {
+          "name": "enlaces.json",
+          "desc": "tus enlaces"
+        },
+        "vcf": {
+          "name": "contactos.vcf",
+          "desc": "contactos recibidos (vCard)"
+        },
+        "csv": {
+          "name": "contactos.csv",
+          "desc": "contactos recibidos (hoja de cálculo)"
+        },
+        "metrics": {
+          "name": "metricas.csv",
+          "desc": "visitas y clics por día"
+        },
+        "readme": {
+          "name": "LEEME.txt",
+          "desc": "qué contiene cada archivo"
+        }
+      },
+      "limit": "Puedes exportar hasta 3 veces por día.",
+      "prepare": "Preparar mi archivo",
+      "readyTitle": "Tu archivo está listo.",
+      "readyBody": "La descarga empezará en unos segundos."
+    },
+    "delete": {
+      "title": "Eliminar mi cuenta",
+      "lead": "Borra tu perfil, tus enlaces y tu bandeja de contactos.",
+      "open": "Eliminar mi cuenta",
+      "dialogTitle": "Eliminar tu cuenta",
+      "intro": "Antes de continuar, esto es lo que pasará:",
+      "consequences": {
+        "offline": "Tu perfil deja de verse al instante.",
+        "gone": "Tu enlace y tu QR mostrarán «Esta tarjeta ya no está disponible» y no se reasignarán a otra persona.",
+        "wallet": "Tus tarjetas Wallet se desactivan.",
+        "inbox": "Se borra tu bandeja de contactos.",
+        "shared": "Los contactos que tú compartiste con otras personas se conservan en sus bandejas, salvo que pidas su supresión.",
+        "export": "Si quieres conservar tus datos, expórtalos antes."
+      },
+      "typeLabel": "Para confirmar, escribe {word}",
+      "confirm": "Eliminar mi cuenta",
+      "doneTitle": "Revisa tu correo.",
+      "doneBody": "Te enviamos la confirmación a {email}. La eliminación se completa en 24 horas como máximo."
+    }
+  }
+}

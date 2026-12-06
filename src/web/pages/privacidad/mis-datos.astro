@@ -1,0 +1,23 @@
+---
+import { config } from '../../../platform/config.ts';
+import { t } from '../../../platform/i18n.ts';
+import ErasureFlow from '../../components/islands/ErasureFlow.tsx';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+const demo = config().demoMode;
+const title = t('legal.myData.title');
+const description = t(demo ? 'legal.myData.lead' : 'legal.myData.unavailable');
+---
+<SiteLayout title={title} description={description} narrow>
+  {
+    demo ? (
+      <ErasureFlow client:load demo={demo} />
+    ) : (
+      <div class="stack">
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <p><a href="/privacidad#tus-derechos">{t('legal.myData.rightsLink')}</a></p>
+      </div>
+    )
+  }
+</SiteLayout>
