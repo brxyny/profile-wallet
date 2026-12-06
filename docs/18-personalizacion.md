@@ -12,9 +12,15 @@ Open **Appearance** at `/panel/apariencia`. Both editing modes share the web pro
 
 Use **Save** to apply appearance settings. Image uploads and removals take effect immediately. **Reset advanced style** clears the advanced settings and keeps the uploaded images. Apple Wallet and Google Wallet continue to use the base color theme and optional avatar.
 
-The editor stores advanced settings in `theme.custom` via `PATCH /api/v1/profile`. Image uploads and removals use `PUT` and `DELETE` at `/api/v1/profile/decoration/{cover|background}`.
+The editor stores advanced settings in `theme.custom` via `PATCH /api/v1/profile`.
+
+### Link platforms and icons
+
+Use the searchable platform picker in **Links** and during profile setup. Automatic mode recognizes supported domains from the link URL. In **Advanced appearance**, choose a generic or brand icon for each link to override the default. The public profile and preview render the selected icons as inline SVG. Existing installations need no additional database migration for the catalog.
 
 ### Images and upgrades
+
+Image uploads and removals use `PUT` and `DELETE` at `/api/v1/profile/decoration/{cover|background}`.
 
 Upload a still JPEG, PNG, or WebP up to 5 MB. The server removes metadata and converts the image to WebP with a maximum width or height of 1200 px. Images use the instance's existing `MEDIA_STORE` and are served from its own origin. While a profile is unpublished, its owner can view its images in the editor. Replacing or removing an image queues deletion of the previous file.
 
@@ -30,9 +36,15 @@ Abre **Apariencia** en `/panel/apariencia`. Ambos modos de edición comparten la
 
 Usa **Guardar** para aplicar los ajustes de apariencia. Las cargas y eliminaciones de imágenes se aplican al instante. **Restablecer estilo avanzado** elimina los ajustes avanzados y conserva las imágenes subidas. Apple Wallet y Google Wallet siguen usando el tema de color base y el avatar opcional.
 
-El editor guarda los ajustes avanzados en `theme.custom` mediante `PATCH /api/v1/profile`. Las imágenes se cargan o retiran con `PUT` y `DELETE` en `/api/v1/profile/decoration/{cover|background}`.
+El editor guarda los ajustes avanzados en `theme.custom` mediante `PATCH /api/v1/profile`.
+
+### Plataformas e iconos de enlaces
+
+Usa el selector de plataformas con búsqueda en **Enlaces** y al crear el perfil. El modo automático reconoce los dominios compatibles a partir de la URL. En **Apariencia avanzada** puedes sustituir el icono predeterminado de cada enlace por uno genérico o de marca. El perfil público y la vista previa muestran los iconos seleccionados como SVG en línea. El catálogo se puede usar en instalaciones existentes sin una migración adicional.
 
 ### Imágenes y actualización
+
+Las imágenes se cargan o retiran con `PUT` y `DELETE` en `/api/v1/profile/decoration/{cover|background}`.
 
 Puedes subir un JPEG, PNG o WebP estático de hasta 5 MB. El servidor elimina los metadatos y convierte la imagen a WebP con un ancho o alto máximo de 1200 px. Las imágenes usan el `MEDIA_STORE` existente y se sirven desde el mismo origen. Mientras el perfil está despublicado, su titular puede ver sus imágenes en el editor. Reemplazar o quitar una imagen programa el borrado del archivo anterior.
 
@@ -45,3 +57,9 @@ Haz una copia de seguridad de PostgreSQL y ejecuta `npm run db:migrate` antes de
 .pf-name { font-size: 36px; font-weight: 700; }
 .pf-links { gap: 12px; }
 ```
+
+## Icon attribution / Atribución de iconos
+
+Brand icons are from Font Awesome Free Brands 7.3.1, © 2026 Fonticons, Inc. The icons are licensed under CC BY 4.0 and the package code under MIT. Profile Wallet renders the original icon paths with the current text color. The marks identify the respective services. [Font Awesome Free license](https://fontawesome.com/license/free) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Los iconos de marca proceden de Font Awesome Free Brands 7.3.1, © 2026 Fonticons, Inc. Los iconos se distribuyen con licencia CC BY 4.0 y el código del paquete con licencia MIT. Profile Wallet muestra los trazados originales con el color del texto. Las marcas identifican a sus respectivos servicios. [Licencia de Font Awesome Free](https://fontawesome.com/license/free) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)

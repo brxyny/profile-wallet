@@ -8,7 +8,7 @@ import type { PublicLink, PublicProfile } from '../../../modules/profiles/types.
 import { config } from '../../../platform/config.ts';
 import { formatPhone, t } from '../../../platform/i18n.ts';
 import { displayHost, waLink } from '../../lib/format.ts';
-import { linkIcon } from '../icons.ts';
+import { isBrandIcon, linkIcon } from '../icons.ts';
 import Icon from '../ui/Icon.astro';
 import Avatar from './Avatar.astro';
 
@@ -28,7 +28,7 @@ const rest: PublicLink[] = p.links.filter((l) => !shown.has(l.id));
 const hasContact = Boolean(p.email || p.phoneE164);
 const name = p.displayName;
 const appearance = profileAppearance(p.theme);
-const iconFor = (l: PublicLink) => customLinkIcon(p.theme, l.id) ?? linkIcon(l.kind, l.platform);
+const iconFor = (l: PublicLink) => customLinkIcon(p.theme, l.id) ?? linkIcon(l.kind, l.platform, l.url);
 ---
 <div class="pf-page" data-preset={p.theme.preset} {...appearance.attributes} data-profile-background-image={p.backgroundImage ? 'true' : undefined} style={appearance.style}>
   {p.backgroundImage && <div class="pf-canvas-image" aria-hidden="true"><img src={p.backgroundImage} alt="" decoding="async" /></div>}
@@ -122,7 +122,7 @@ const iconFor = (l: PublicLink) => customLinkIcon(p.theme, l.id) ?? linkIcon(l.k
             {p.phoneE164 && p.whatsapp && (
               <li>
                 <a href={waLink(p.phoneE164)} rel="noopener nofollow" data-action="link" data-link="whatsapp">
-                  <Icon name="message" />
+                  <Icon name="brand-whatsapp" />
                   {t('profile.actions.whatsapp')}
                 </a>
               </li>
@@ -137,7 +137,7 @@ const iconFor = (l: PublicLink) => customLinkIcon(p.theme, l.id) ?? linkIcon(l.k
         <div class="pf-cta">
           {cta.map((l) => (
             <a class="btn btn--ink btn--lg btn--block" href={l.url} rel="noopener nofollow ugc" data-action="link" data-link={l.id}>
-              <span class="row">{customLinkIcon(p.theme, l.id) && <Icon name={iconFor(l)} />}{l.label}</span>
+              <span class="row">{(customLinkIcon(p.theme, l.id) || isBrandIcon(iconFor(l))) && <Icon name={iconFor(l)} />}{l.label}</span>
               <Icon name="arrow-right" />
             </a>
           ))}

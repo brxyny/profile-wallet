@@ -109,3 +109,5 @@ Las pruebas de integración crean una base independiente terminada en `_test`. N
 Profile Wallet is licensed under [GNU AGPL-3.0-only](LICENSE). You can run and adapt your own instance under the license terms.
 
 Profile Wallet se distribuye bajo la licencia [GNU AGPL-3.0-only](LICENSE). Puedes instalar y adaptar tu propia instancia conforme a sus términos.
+
+[Brand icon attribution / Atribución de iconos de marca](docs/18-personalizacion.md#icon-attribution--atribución-de-iconos)

@@ -2,10 +2,37 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { accentPalette, colorContrast, customLinkIcon, profileAppearance } from '../src/modules/profiles/appearance.ts';
 import { parseProfileCss } from '../src/modules/profiles/custom-css.ts';
-import type { ProfileTheme } from '../src/modules/profiles/catalog.ts';
-import { themeSchema } from '../src/modules/profiles/validation.ts';
+import { BRAND_PLATFORMS, brandIcon, PLATFORMS, type ProfileTheme } from '../src/modules/profiles/catalog.ts';
+import { themeSchema, linkInputSchema } from '../src/modules/profiles/validation.ts';
+import { inferPlatform } from '../src/modules/profiles/platforms.ts';
+import { iconShape, linkIcon, svg } from '../src/web/components/icons.ts';
+import { has } from '../src/platform/i18n.ts';
 
 const base: ProfileTheme = { preset: 'arcilla', mode: 'auto', avatarShape: 'circle' };
+
+test('redes: catálogo completo, marcas reales, reconocimiento automático y selección manual', () => {
+  const id = '018e5b00-159d-7000-8000-000000000001';
+  for (const platform of PLATFORMS) assert.ok(has(`common.platforms.${platform}`), platform);
+  for (const platform of BRAND_PLATFORMS) {
+    const icon = brandIcon(platform);
+    assert.equal(linkIcon('social', platform), icon);
+    assert.equal(iconShape(icon).fill, 'currentColor');
+    assert.match(svg(icon), /<path d="[A-Za-z0-9]/);
+    assert.ok(themeSchema.safeParse({ ...base, custom: { linkIcons: { [id]: icon } } }).success);
+    assert.ok(
+      linkInputSchema.safeParse({ kind: 'social', platform, label: platform, url: 'https://example.com' }).success,
+    );
+  }
+  assert.equal(inferPlatform('https://www.linkedin.com/in/person'), 'linkedin');
+  assert.equal(inferPlatform('youtu.be/example'), 'youtube');
+  assert.equal(inferPlatform('https://www.twitter.com/person'), 'x');
+  assert.equal(inferPlatform('https://linkedin.com.example.org'), null);
+  assert.equal(linkIcon('link', null, 'https://instagram.com/person'), 'brand-instagram');
+  assert.equal(linkIcon('link', 'website', 'https://bsky.app/profile/person'), 'brand-bluesky');
+  assert.equal(linkIcon('social', 'github', 'https://example.org'), 'brand-github');
+  assert.equal(linkIcon('social', null, 'https://example.org'), 'link');
+  assert.notEqual(iconShape('brand-linkedin').body, iconShape('brand-instagram').body);
+});
 
 test('apariencia: los perfiles existentes conservan su estilo, los cambios admiten solo opciones controladas', () => {
   assert.equal(profileAppearance(base).style, undefined);

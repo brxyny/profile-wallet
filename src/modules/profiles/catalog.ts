@@ -14,8 +14,7 @@ export type TemplateId = (typeof TEMPLATE_IDS)[number];
 export const LINK_KINDS = ['link', 'social', 'project', 'portfolio', 'document', 'cta'] as const;
 export type LinkKind = (typeof LINK_KINDS)[number];
 
-export const PLATFORMS = [
-  'website',
+export const BRAND_PLATFORMS = [
   'linkedin',
   'github',
   'gitlab',
@@ -26,11 +25,39 @@ export const PLATFORMS = [
   'youtube',
   'x',
   'facebook',
-  'calendly',
   'whatsapp_business',
-  'document',
+  'whatsapp',
+  'threads',
+  'bluesky',
+  'telegram',
+  'discord',
+  'pinterest',
+  'reddit',
+  'twitch',
+  'spotify',
+  'soundcloud',
+  'medium',
+  'mastodon',
+  'stackoverflow',
+  'figma',
+  'codepen',
+  'patreon',
+  'snapchat',
+  'vimeo',
+  'signal',
+  'devto',
+  'paypal',
+  'etsy',
+  'unsplash',
+  'flickr',
+  'substack',
+  'notion',
 ] as const;
+export type BrandPlatform = (typeof BRAND_PLATFORMS)[number];
+export const PLATFORMS = ['website', ...BRAND_PLATFORMS, 'calendly', 'document'] as const;
 export type Platform = (typeof PLATFORMS)[number];
+export type BrandIcon = `brand-${BrandPlatform}`;
+export const brandIcon = (platform: BrandPlatform): BrandIcon => `brand-${platform}`;
 
 export type TemplateDef = {
   id: TemplateId;
@@ -124,7 +151,22 @@ export const PROFILE_CORNERS = ['rounded', 'soft', 'square'] as const;
 export const PROFILE_BACKGROUNDS = ['gradient', 'solid', 'dots'] as const;
 export const PROFILE_CARDS = ['paper', 'flat', 'outline'] as const;
 export const PROFILE_LINK_STYLES = ['card', 'outline', 'minimal'] as const;
-export const PROFILE_ICONS = ['link', 'globe', 'camera', 'code', 'briefcase', 'bag', 'cap', 'image', 'user', 'heart', 'sparkle', 'mail', 'calendar'] as const;
+export const GENERIC_PROFILE_ICONS = [
+  'link',
+  'globe',
+  'camera',
+  'code',
+  'briefcase',
+  'bag',
+  'cap',
+  'image',
+  'user',
+  'heart',
+  'sparkle',
+  'mail',
+  'calendar',
+] as const;
+export const PROFILE_ICONS = [...GENERIC_PROFILE_ICONS, ...BRAND_PLATFORMS.map(brandIcon)] as const;
 export type ProfileIcon = (typeof PROFILE_ICONS)[number];
 export type ProfileAppearance = {
   accent?: string;
@@ -140,4 +182,9 @@ export type ProfileAppearance = {
 };
 
 /** Esquema persistido en JSON: los perfiles anteriores funcionan sin personalización avanzada. */
-export type ProfileTheme = { preset: ThemePreset; mode: ThemeMode; avatarShape: AvatarShape; custom?: ProfileAppearance };
+export type ProfileTheme = {
+  preset: ThemePreset;
+  mode: ThemeMode;
+  avatarShape: AvatarShape;
+  custom?: ProfileAppearance;
+};

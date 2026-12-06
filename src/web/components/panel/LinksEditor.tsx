@@ -2,11 +2,12 @@
 // con teclado (flechas sobre el asa), con botones y arrastrando (puntero o táctil).
 // Con sesión real cada cambio se guarda en /api/v1/profile/links; en la maqueta solo muestra el toast.
 import { type KeyboardEvent, type PointerEvent as RPointerEvent, type SubmitEvent, useRef, useState } from 'react';
-import { LINK_KINDS, type LinkKind, PLATFORMS, type Platform } from '../../../modules/profiles/catalog.ts';
+import { LINK_KINDS, type LinkKind, type Platform } from '../../../modules/profiles/catalog.ts';
 import { t } from '../../../platform/i18n.ts';
 import { displayHost } from '../../lib/format.ts';
 import { linkIcon } from '../icons.ts';
 import { Icon } from '../ui/Icon.tsx';
+import { PlatformPicker, platformLabel } from '../ui/PlatformPicker.tsx';
 import { type ApiResult, api, errorMessage, failedToast, savedToast } from './api.ts';
 import { demoSaved } from './toast.ts';
 import { Dialog, Field, useAnnouncer } from './ui.tsx';
@@ -273,7 +274,7 @@ export default function LinksEditor({ initial, live = false }: { initial: Editab
                   <Icon name="grip" />
                 </button>
                 <span className="lk-icon" aria-hidden="true">
-                  <Icon name={linkIcon(l.kind, l.platform)} />
+                  <Icon name={linkIcon(l.kind, l.platform, l.url)} />
                 </span>
                 <div className="pn-row__main">
                   <span className="pn-row__title">
@@ -347,7 +348,7 @@ export default function LinksEditor({ initial, live = false }: { initial: Editab
         title={editing === 'new' ? t('panel.enlaces.newTitle') : t('panel.enlaces.editTitle')}
       >
         <form className="stack" onSubmit={submit} noValidate>
-          <div className="pn-grid pn-grid--2">
+          <div className="stack">
             <Field label={t('panel.enlaces.fields.kind')}>
               {({ id }) => (
                 <select
@@ -364,23 +365,23 @@ export default function LinksEditor({ initial, live = false }: { initial: Editab
                 </select>
               )}
             </Field>
-            <Field label={t('panel.enlaces.fields.platform')} optional>
-              {({ id }) => (
-                <select
-                  id={id}
-                  className="select"
-                  value={draft.platform}
-                  onChange={(e) => setDraft({ ...draft, platform: e.currentTarget.value as Platform | '' })}
-                >
-                  <option value="">{t('panel.enlaces.platforms.none')}</option>
-                  {PLATFORMS.map((p) => (
-                    <option key={p} value={p}>
-                      {t(`panel.enlaces.platforms.${p}`)}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </Field>
+            <div className="field">
+              <span className="field__label">
+                {t('panel.enlaces.fields.platform')} <span className="muted">({t('panel.common.optional')})</span>
+              </span>
+              <PlatformPicker
+                label={t('panel.enlaces.fields.platform')}
+                value={draft.platform}
+                url={draft.url}
+                onChange={(platform) =>
+                  setDraft((current) => ({
+                    ...current,
+                    platform,
+                    label: !current.label.trim() && platform ? platformLabel(platform) : current.label,
+                  }))
+                }
+              />
+            </div>
           </div>
           <Field
             label={t('panel.enlaces.fields.label')}

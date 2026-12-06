@@ -12,6 +12,7 @@ import {
   PROFILE_LINK_STYLES,
   PROFILE_ICONS,
   type ProfileIcon,
+  type BrandPlatform,
   TEMPLATE_IDS,
   type TemplateId,
   THEME_PRESETS,
@@ -22,6 +23,9 @@ import { t } from '../../../platform/i18n.ts';
 import { parseProfileCss } from '../../../modules/profiles/custom-css.ts';
 import { type PreviewData, ProfilePreview } from '../islands/ProfilePreview.tsx';
 import { Icon } from '../ui/Icon.tsx';
+import { IconPicker } from '../ui/IconPicker.tsx';
+import { platformLabel } from '../ui/PlatformPicker.tsx';
+import { isBrandIcon, linkIcon } from '../icons.ts';
 import { api, failedToast, savedToast, uploadDecoration } from './api.ts';
 import { SaveBar, useSaver } from './ui.tsx';
 
@@ -396,29 +400,33 @@ export default function AppearanceEditor({
               <h2 className="pn-h2">{t('panel.apariencia.advanced.icons.title')}</h2>
               <p className="small muted">{t('panel.apariencia.advanced.icons.hint')}</p>
               {profile.links.map((link) => (
-                <label className="field" key={link.id}>
+                <div className="field" key={link.id}>
                   <span className="field__label">{link.label}</span>
-                  <div className="row">
-                    <Icon name={custom.linkIcons?.[link.id] ?? 'link'} />
-                    <select
-                      className="input"
-                      value={custom.linkIcons?.[link.id] ?? ''}
-                      onChange={(e) => {
-                        const icons = { ...custom.linkIcons };
-                        if (e.target.value) icons[link.id] = e.target.value as ProfileIcon;
-                        else delete icons[link.id];
-                        setCustom('linkIcons', Object.keys(icons).length ? icons : undefined);
-                      }}
-                    >
-                      <option value="">{t('panel.apariencia.advanced.icons.auto')}</option>
-                      {PROFILE_ICONS.map((id) => (
-                        <option key={id} value={id}>
-                          {t(`panel.apariencia.advanced.icons.${id}`)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </label>
+                  <IconPicker<ProfileIcon | ''>
+                    label={link.label}
+                    value={custom.linkIcons?.[link.id] ?? ''}
+                    options={[
+                      {
+                        value: '',
+                        label: t('panel.apariencia.advanced.icons.auto'),
+                        icon: linkIcon(link.kind, link.platform, link.url),
+                      },
+                      ...PROFILE_ICONS.map((id) => ({
+                        value: id,
+                        label: isBrandIcon(id)
+                          ? platformLabel(id.slice(6) as BrandPlatform)
+                          : t(`panel.apariencia.advanced.icons.${id}`),
+                        icon: id,
+                      })),
+                    ]}
+                    onChange={(value) => {
+                      const icons = { ...custom.linkIcons };
+                      if (value) icons[link.id] = value;
+                      else delete icons[link.id];
+                      setCustom('linkIcons', Object.keys(icons).length ? icons : undefined);
+                    }}
+                  />
+                </div>
               ))}
               {!profile.links.length && <p className="small muted">{t('panel.apariencia.advanced.icons.empty')}</p>}
             </section>

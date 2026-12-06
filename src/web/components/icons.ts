@@ -1,6 +1,15 @@
 // Iconos de trazo 24×24 (basados en Lucide, licencia ISC). Se insertan en línea: cero peticiones extra.
-// No usamos logotipos de marcas de terceros: cada plataforma se representa con un icono genérico.
-import type { LinkKind, Platform } from '../../modules/profiles/catalog.ts';
+// Las marcas se representan con Font Awesome Free Brands, también en SVG local.
+import {
+  BRAND_PLATFORMS,
+  brandIcon,
+  type BrandPlatform,
+  type BrandIcon,
+  type LinkKind,
+  type Platform,
+} from '../../modules/profiles/catalog.ts';
+import { inferPlatform } from '../../modules/profiles/platforms.ts';
+import { brandSvg } from './brand-icons.ts';
 
 export const ICONS = {
   'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -87,38 +96,46 @@ export const ICONS = {
   sparkle: '<path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/>',
 } as const;
 
-export type IconName = keyof typeof ICONS;
+export type IconName = keyof typeof ICONS | BrandIcon;
 
-export function svg(name: IconName, attrs = ''): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" ${attrs}>${ICONS[name]}</svg>`;
+export function isBrandIcon(name: IconName): name is BrandIcon {
+  return name.startsWith('brand-');
+}
+export function iconShape(name: IconName) {
+  const mark = isBrandIcon(name) ? brandSvg(name) : null;
+  return mark
+    ? { ...mark, fill: 'currentColor', stroke: 'none' }
+    : {
+        viewBox: '0 0 24 24',
+        body: ICONS[name as keyof typeof ICONS] ?? ICONS.link,
+        fill: 'none',
+        stroke: 'currentColor',
+      };
 }
 
-const PLATFORM_ICON: Record<Platform, IconName> = {
+export function svg(name: IconName, attrs = ''): string {
+  const shape = iconShape(name);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${shape.viewBox}" fill="${shape.fill}" stroke="${shape.stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" ${attrs}>${shape.body}</svg>`;
+}
+
+const PLATFORM_ICON: Record<Exclude<Platform, BrandPlatform>, IconName> = {
   website: 'globe',
-  linkedin: 'briefcase',
-  github: 'code',
-  gitlab: 'code',
-  behance: 'layers',
-  dribbble: 'layers',
-  instagram: 'camera',
-  tiktok: 'video',
-  youtube: 'video',
-  x: 'at',
-  facebook: 'users',
   calendly: 'calendar',
-  whatsapp_business: 'message',
   document: 'file-text',
 };
 
 const KIND_ICON: Record<LinkKind, IconName> = {
   link: 'link',
-  social: 'at',
+  social: 'link',
   project: 'code',
   portfolio: 'image',
   document: 'file-text',
   cta: 'arrow-right',
 };
 
-export function linkIcon(kind: LinkKind, platform: Platform | null): IconName {
-  return platform ? PLATFORM_ICON[platform] : KIND_ICON[kind];
+export function linkIcon(kind: LinkKind, platform: Platform | null, url?: string): IconName {
+  const identified = ((!platform || platform === 'website') && url ? inferPlatform(url) : null) ?? platform;
+  if (identified && BRAND_PLATFORMS.includes(identified as BrandPlatform))
+    return brandIcon(identified as BrandPlatform);
+  return (identified && PLATFORM_ICON[identified as Exclude<Platform, BrandPlatform>]) || KIND_ICON[kind];
 }

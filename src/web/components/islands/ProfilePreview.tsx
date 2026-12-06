@@ -7,7 +7,7 @@ import type { LinkKind, Platform, ProfileTheme } from '../../../modules/profiles
 import { TEMPLATES, type TemplateId } from '../../../modules/profiles/catalog.ts';
 import { t } from '../../../platform/i18n.ts';
 import { displayHost, initials } from '../../lib/format.ts';
-import { linkIcon } from '../icons.ts';
+import { isBrandIcon, linkIcon } from '../icons.ts';
 import { Icon } from '../ui/Icon.tsx';
 
 export type PreviewLink = {
@@ -49,7 +49,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
   const rest = links.filter((l) => !used.has(l.id));
   const mode = data.theme.mode === 'auto' ? undefined : data.theme.mode;
   const appearance = profileAppearance(data.theme);
-  const iconFor = (l: PreviewLink) => customLinkIcon(data.theme, l.id) ?? linkIcon(l.kind, l.platform);
+  const iconFor = (l: PreviewLink) => customLinkIcon(data.theme, l.id) ?? linkIcon(l.kind, l.platform, l.url);
 
   return (
     <div className="pf-preview" aria-label={label} role="img">
@@ -143,7 +143,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                 {data.whatsapp && (
                   <li>
                     <span className="btn btn--sm">
-                      <Icon name="message" />
+                      <Icon name="brand-whatsapp" />
                       {t('profile.actions.whatsapp')}
                     </span>
                   </li>
@@ -157,7 +157,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
               {cta.map((l) => (
                 <span key={l.id} className="btn btn--ink btn--lg btn--block">
                   <span className="row">
-                    {customLinkIcon(data.theme, l.id) && <Icon name={iconFor(l)} />}
+                    {(customLinkIcon(data.theme, l.id) || isBrandIcon(iconFor(l))) && <Icon name={iconFor(l)} />}
                     {l.label}
                   </span>
                   <Icon name="arrow-right" />

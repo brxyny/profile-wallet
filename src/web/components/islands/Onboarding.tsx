@@ -3,13 +3,14 @@
 
 import QRCode from 'qrcode';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type Platform, TEMPLATE_IDS, TEMPLATES, type TemplateId } from '../../../modules/profiles/catalog.ts';
+import { TEMPLATE_IDS, TEMPLATES, type TemplateId } from '../../../modules/profiles/catalog.ts';
 import { printableQr } from '../../../modules/share/qr.ts';
 import { checkSlugShape, normalizeSlug, type SlugCheck } from '../../../modules/share/slug.ts';
-import { t, tree } from '../../../platform/i18n.ts';
+import { has, t, tree } from '../../../platform/i18n.ts';
 import { slugify } from '../../lib/format.ts';
-import type { IconName } from '../icons.ts';
+import { linkIcon, type IconName } from '../icons.ts';
 import { Icon } from '../ui/Icon.tsx';
+import { PlatformPicker, platformLabel } from '../ui/PlatformPicker.tsx';
 import { type PreviewData, type PreviewLink, ProfilePreview } from './ProfilePreview.tsx';
 
 type Props = {
@@ -481,7 +482,7 @@ export default function Onboarding({ demo, publicBaseUrl, shortBaseUrl, shortCon
                   <div key={l.id} className="ob__link">
                     <div className="ob__link-head">
                       <span className="pf-link__icon" data-preset={TEMPLATES[template].defaultTheme} aria-hidden="true">
-                        <Icon name={l.platform ? platformIcon(l.platform) : 'link'} />
+                        <Icon name={linkIcon(l.kind, l.platform, l.url)} />
                       </span>
                       <input
                         className="input"
@@ -501,6 +502,29 @@ export default function Onboarding({ demo, publicBaseUrl, shortBaseUrl, shortCon
                         <Icon name="trash" />
                       </button>
                     </div>
+                    <PlatformPicker
+                      label={`${t('panel.enlaces.fields.platform')} ${i + 1}`}
+                      value={l.platform ?? ''}
+                      url={l.url}
+                      onChange={(platform) =>
+                        setLinks(
+                          links.map((item) => {
+                            if (item.id !== l.id) return item;
+                            const previousLabelKey = `onboarding.links.platforms.${item.platform}`;
+                            const defaultLabel =
+                              !item.label.trim() ||
+                              (item.platform &&
+                                (item.label === platformLabel(item.platform) ||
+                                  (has(previousLabelKey) && item.label === t(previousLabelKey))));
+                            return {
+                              ...item,
+                              platform: platform || null,
+                              label: platform && defaultLabel ? platformLabel(platform) : item.label,
+                            };
+                          }),
+                        )
+                      }
+                    />
                     <input
                       id={`ob-url-${l.id}`}
                       className="input"
@@ -710,24 +734,6 @@ function Field(props: {
       )}
     </div>
   );
-}
-
-function platformIcon(p: Platform): IconName {
-  const map: Partial<Record<Platform, IconName>> = {
-    linkedin: 'briefcase',
-    github: 'code',
-    gitlab: 'code',
-    behance: 'layers',
-    dribbble: 'layers',
-    instagram: 'camera',
-    tiktok: 'video',
-    youtube: 'video',
-    facebook: 'users',
-    calendly: 'calendar',
-    document: 'file-text',
-    x: 'at',
-  };
-  return map[p] ?? 'globe';
 }
 
 function PhotoPicker({

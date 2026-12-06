@@ -21,6 +21,7 @@ import { DiskStore } from '../src/platform/media/store.ts';
 import { runOutboxOnce } from '../src/platform/outbox.ts';
 import { type AstroHandler, buildApp } from '../src/server/app.ts';
 import { createServices } from '../src/server/services.ts';
+import { iconShape } from '../src/web/components/icons.ts';
 import { testAppleSigner } from './support-apple.ts';
 
 function envFile(): Record<string, string> {
@@ -404,8 +405,13 @@ async function ownerWith(email: string, slug: string, links: unknown[] = []): Pr
 
 test('apariencia avanzada: guarda, renderiza, restaura y valida opciones en perfiles reales', { skip }, async () => {
   const cookie = await ownerWith('appearance@example.com', 'perfil-apariencia', [
-    { kind: 'link', label: 'Mi web', url: 'https://example.com' },
+    { kind: 'link', label: 'Mi web', url: 'https://bsky.app/profile/example.test' },
   ]);
+  const blueskyPath = iconShape('brand-bluesky').body.match(/<path d="[^"]+"/)![0];
+  const instagramPath = iconShape('brand-instagram').body.match(/<path d="[^"]+"/)![0];
+  const initialPage = await app.inject('/perfil-apariencia');
+  assert.equal(initialPage.statusCode, 200);
+  assert.ok(initialPage.body.includes(blueskyPath));
   const links = (await app.inject({ url: '/api/v1/profile/links', headers: { cookie } })).json();
   const base = { preset: 'tinta', mode: 'dark', avatarShape: 'square' };
   const theme = {
@@ -420,7 +426,7 @@ test('apariencia avanzada: guarda, renderiza, restaura y valida opciones en perf
       linkStyle: 'minimal',
       backgroundStyle: 'dots',
       css: '.pf-card { border-radius: 24px; }',
-      linkIcons: { [links[0].id]: 'heart' },
+      linkIcons: { [links[0].id]: 'brand-instagram' },
     },
   };
   const patch = (theme: object) =>
@@ -434,6 +440,8 @@ test('apariencia avanzada: guarda, renderiza, restaura y valida opciones en perf
   assert.match(page.body, /data-profile-links="minimal"/);
   assert.match(page.body, /--pf-canvas:#172c42/);
   assert.match(page.body, /--pf-css-card-radius:24px/);
+  assert.ok(page.body.includes(instagramPath));
+  assert.ok(!page.body.includes(blueskyPath));
   const editor = await app.inject({ url: '/panel/apariencia', headers: { cookie } });
   assert.equal(editor.statusCode, 200);
   assert.match(editor.body, /Restablecer estilo avanzado/);
@@ -441,6 +449,7 @@ test('apariencia avanzada: guarda, renderiza, restaura y valida opciones en perf
   assert.equal((await patch(base)).statusCode, 200);
   const reset = await app.inject('/perfil-apariencia');
   assert.doesNotMatch(reset.body, /data-profile-layout=|--pf-canvas:#172c42/);
+  assert.ok(reset.body.includes(blueskyPath));
 });
 
 test('intercambio anónimo y con cuenta: consentimiento, deduplicación, aislamiento, notas y exportación', { skip }, async () => {
