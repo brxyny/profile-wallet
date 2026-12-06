@@ -7,6 +7,7 @@ import { contactPatch, contactsService, exchangeSchema } from '../modules/contac
 import { contactVCard, contactsCsv } from '../web/components/panel/contacts-export.ts';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../modules/legal.ts';
 import { AVATAR_MAX_BYTES } from '../modules/media/avatar.ts';
+import { DECORATION_SLOTS } from '../modules/media/decoration.ts';
 import {
   createProfileSchema,
   linkInputSchema,
@@ -217,6 +218,16 @@ export async function registerApi(app: FastifyInstance, services: Services) {
 
     api.delete('/api/v1/profile/avatar', { preHandler: requireSession }, async (req, reply) => {
       await svc().removeAvatar(me(req).userId);
+      return reply.code(204).send();
+    });
+
+    api.put<{ Params: { slot: string } }>('/api/v1/profile/decoration/:slot', { preHandler: requireSession }, async (req) => {
+      const slot = z.enum(DECORATION_SLOTS).parse(req.params.slot);
+      if (!Buffer.isBuffer(req.body) || !req.body.length) throw new AppError(422, 'unsupported_image');
+      return { url: await svc().setDecoration(me(req).userId, slot, new Uint8Array(req.body)) };
+    });
+    api.delete<{ Params: { slot: string } }>('/api/v1/profile/decoration/:slot', { preHandler: requireSession }, async (req, reply) => {
+      await svc().removeDecoration(me(req).userId, z.enum(DECORATION_SLOTS).parse(req.params.slot));
       return reply.code(204).send();
     });
 

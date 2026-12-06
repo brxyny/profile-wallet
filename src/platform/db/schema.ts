@@ -114,6 +114,7 @@ export type ThemeJson = {
   preset: string;
   mode: 'auto' | 'light' | 'dark';
   avatarShape: 'circle' | 'rounded' | 'square';
+  custom?: import('../../modules/profiles/catalog.ts').ProfileAppearance;
 };
 
 export const profile = pgTable('profile', {
@@ -128,6 +129,8 @@ export const profile = pgTable('profile', {
   organization: text('organization'),
   locationText: text('location_text'),
   avatarMediaId: uuid('avatar_media_id').references(() => media.id, { onDelete: 'set null' }),
+  coverMediaId: uuid('cover_media_id').references(() => media.id, { onDelete: 'set null' }),
+  backgroundMediaId: uuid('background_media_id').references(() => media.id, { onDelete: 'set null' }),
   template: text('template').notNull().default('general'),
   theme: jsonb('theme')
     .$type<ThemeJson>()

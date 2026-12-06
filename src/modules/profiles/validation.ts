@@ -1,7 +1,20 @@
 // Esquemas Zod de la API de perfiles (docs/03 §3). Los límites salen de platform/limits.
 import { z } from 'zod';
 import { limits } from '../../platform/limits.ts';
-import { LINK_KINDS, PLATFORMS, TEMPLATE_IDS, THEME_PRESETS } from './catalog.ts';
+import {
+  LINK_KINDS,
+  PLATFORMS,
+  TEMPLATE_IDS,
+  THEME_PRESETS,
+  PROFILE_LAYOUTS,
+  PROFILE_FONTS,
+  PROFILE_CORNERS,
+  PROFILE_BACKGROUNDS,
+  PROFILE_CARDS,
+  PROFILE_LINK_STYLES,
+  PROFILE_ICONS,
+} from './catalog.ts';
+import { parseProfileCss } from './custom-css.ts';
 
 const L = limits();
 const opt = (max: number) =>
@@ -13,10 +26,36 @@ const opt = (max: number) =>
     .nullable()
     .optional();
 
+const hexColor = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/)
+  .transform((v) => v.toLowerCase());
+export const appearanceSchema = z
+  .object({
+    accent: hexColor.optional(),
+    background: hexColor.optional(),
+    layout: z.enum(PROFILE_LAYOUTS).optional(),
+    font: z.enum(PROFILE_FONTS).optional(),
+    corners: z.enum(PROFILE_CORNERS).optional(),
+    backgroundStyle: z.enum(PROFILE_BACKGROUNDS).optional(),
+    cardStyle: z.enum(PROFILE_CARDS).optional(),
+    linkStyle: z.enum(PROFILE_LINK_STYLES).optional(),
+    linkIcons: z
+      .record(z.uuid(), z.enum(PROFILE_ICONS))
+      .refine((v) => Object.keys(v).length <= L.LINKS_PER_PROFILE)
+      .optional(),
+    css: z
+      .string()
+      .max(1500)
+      .refine((v) => parseProfileCss(v) !== null)
+      .optional(),
+  })
+  .strict();
 export const themeSchema = z.object({
   preset: z.enum(THEME_PRESETS),
   mode: z.enum(['auto', 'light', 'dark']),
   avatarShape: z.enum(['circle', 'rounded', 'square']),
+  custom: appearanceSchema.optional(),
 });
 
 export const linkInputSchema = z.object({

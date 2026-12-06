@@ -262,7 +262,78 @@
     "mode": "Modo",
     "modeHint": "«Automático» sigue la configuración del teléfono de quien te visita.",
     "shape": "Forma de la foto",
-    "contrast": "Los colores se ajustan solos para mantener el contraste AA en modo claro y oscuro."
+    "contrast": "El acento se ajusta para mantener el contraste en modo claro y oscuro.",
+    "editorMode": "Modo de edición",
+    "simple": "Simple",
+    "advancedMode": "Avanzado",
+    "simpleHint": "Aplica una plantilla y un tema en pocos pasos.",
+    "advancedHint": "Personaliza la composición, las imágenes, los iconos y el CSS de tu página.",
+    "jumpPreview": "Ver vista previa",
+    "customActive": "Tienes personalizaciones avanzadas activas. Cambiar de modo no las elimina.",
+    "resetAdvanced": "Restablecer estilo avanzado",
+    "fromTheme": "Usar tema",
+    "template": "Plantilla",
+    "templateHint": "Cambia la presentación y las secciones destacadas sin borrar tus enlaces.",
+    "advanced": {
+      "colors": "Colores y fondo",
+      "accent": "Color de acento",
+      "background": "Color de fondo",
+      "colorHint": "Estos colores personalizados se aplican a tu página web. Wallet conserva el tema de color base.",
+      "composition": "Composición y estilo",
+      "backgroundStyle": {
+        "label": "Estilo de fondo",
+        "gradient": "Degradado",
+        "solid": "Liso",
+        "dots": "Patrón de puntos"
+      },
+      "layout": { "label": "Distribución", "classic": "Clásica", "centered": "Centrada", "compact": "Compacta" },
+      "font": {
+        "label": "Tipografía de títulos",
+        "editorial": "Editorial",
+        "modern": "Moderna",
+        "mono": "Monoespaciada"
+      },
+      "corners": { "label": "Bordes y botones", "rounded": "Redondeados", "soft": "Suaves", "square": "Rectos" },
+      "cardStyle": {
+        "label": "Tarjeta principal",
+        "paper": "Papel con relieve",
+        "flat": "Plana",
+        "outline": "Con contorno"
+      },
+      "linkStyle": {
+        "label": "Estilo de enlaces",
+        "card": "Tarjetas",
+        "outline": "Contorno de acento",
+        "minimal": "Minimalista"
+      },
+      "images": "Imágenes y decoración",
+      "imagesHint": "JPG, PNG o WebP de hasta 5 MB. Las imágenes se guardan al subirlas; el resto de los cambios, con Guardar.",
+      "imageSlots": { "cover": "Portada de la tarjeta", "background": "Imagen de fondo de la página" },
+      "removeImage": "Quitar imagen",
+      "icons": {
+        "title": "Iconos de tus enlaces",
+        "hint": "Dale personalidad a cada enlace con un icono propio.",
+        "empty": "Agrega enlaces desde el panel para personalizar sus iconos.",
+        "auto": "Automático",
+        "link": "Enlace",
+        "globe": "Globo",
+        "camera": "Cámara",
+        "code": "Código",
+        "briefcase": "Trabajo",
+        "bag": "Tienda",
+        "cap": "Estudios",
+        "image": "Imagen",
+        "user": "Persona",
+        "heart": "Corazón",
+        "sparkle": "Destellos",
+        "mail": "Correo",
+        "calendar": "Calendario"
+      },
+      "cssTitle": "CSS personalizado (experimental)",
+      "cssHelp": "Puedes ajustar .pf-card (border-radius, padding), .pf-name (font-size, font-weight), .pf-link (border-radius, min-height), .pf-links (gap) y .pf-avatar (border-radius). Solo valores en px y pesos 400–800. No se admiten recursos externos ni otras reglas.",
+      "cssExample": ".pf-card { border-radius: 24px; }\n.pf-name { font-size: 36px; }\n.pf-links { gap: 12px; }",
+      "cssInvalid": "Revisa el CSS: utiliza únicamente las clases, propiedades y valores permitidos."
+    }
   },
   "compartir": {
     "title": "Compartir y QR",

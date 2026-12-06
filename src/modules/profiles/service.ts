@@ -1,7 +1,7 @@
 // Servicio de perfiles (P-01/P-02). La autorización es por dueño: todo se resuelve con WHERE user_id = :sesión.
 // Las mutaciones públicas suben content_version y encolan la purga de CDN en la MISMA transacción (ADR-0007/0014).
 import { randomInt } from 'node:crypto';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, or, sql } from 'drizzle-orm';
 import { v7 as uuidv7 } from 'uuid';
 import { type Db, schema, type Tx } from '../../platform/db/index.ts';
 import { AppError, notFound } from '../../platform/errors.ts';
@@ -10,6 +10,7 @@ import type { MediaStore } from '../../platform/media/store.ts';
 import { hit } from '../../platform/rate-limit.ts';
 import { checkUrl } from '../links/url.ts';
 import { AVATAR_SIZES, avatarUrls, processAvatar, variantKey } from '../media/avatar.ts';
+import { decorationKey, decorationUrl, processDecoration, type DecorationSlot } from '../media/decoration.ts';
 import { checkSlugShape, RESERVED_SLUGS, skeleton } from '../share/slug.ts';
 import type { LinkKind, Platform, ProfileTheme, TemplateId } from './catalog.ts';
 import { TEMPLATES } from './catalog.ts';
@@ -39,6 +40,8 @@ export type OwnerProfile = {
   organization: string | null;
   locationText: string | null;
   avatar: { url128: string; url256: string; url512: string } | null;
+  cover: string | null;
+  backgroundImage: string | null;
   template: TemplateId;
   theme: ProfileTheme;
   contact: {
@@ -106,8 +109,8 @@ export function createProfileService(db: Db, opts: ProfileServiceOptions = {}) {
     const [m] = await tx.delete(media).where(eq(media.id, mediaId)).returning();
     if (!m) return;
     await tx.insert(outboxJob).values([
-      { kind: 'media.delete', payload: { keys: AVATAR_SIZES.map((s) => variantKey(m.storageKey, s)) } },
-      { kind: 'cdn.purge_urls', payload: { paths: Object.values(avatarUrls(m.sha256)) } },
+      { kind: 'media.delete', payload: { keys: m.kind === 'avatar' ? AVATAR_SIZES.map((s) => variantKey(m.storageKey, s)) : [decorationKey(m.storageKey)] } },
+      { kind: 'cdn.purge_urls', payload: { paths: m.kind === 'avatar' ? Object.values(avatarUrls(m.sha256)) : [decorationUrl(m.sha256)] } },
     ]);
   }
 
@@ -171,6 +174,8 @@ export function createProfileService(db: Db, opts: ProfileServiceOptions = {}) {
       organization: row.organization,
       locationText: row.locationText,
       avatar: await avatarSha(tx, row.avatarMediaId).then((sha) => (sha ? avatarUrls(sha) : null)),
+      cover: await avatarSha(tx, row.coverMediaId).then((sha) => sha ? decorationUrl(sha) : null),
+      backgroundImage: await avatarSha(tx, row.backgroundMediaId).then((sha) => sha ? decorationUrl(sha) : null),
       template: row.template as TemplateId,
       theme: row.theme as ProfileTheme,
       contact: {
@@ -597,6 +602,49 @@ export function createProfileService(db: Db, opts: ProfileServiceOptions = {}) {
       });
     },
 
+    async setDecoration(userId: string, slot: DecorationSlot, input: Uint8Array): Promise<string> {
+      if (!store) throw new AppError(503, 'media_not_configured');
+      await ownedRow(db, userId);
+      const quota = await hit(db, `decoration:${userId}`, { seconds: 86_400, max: L.AVATAR_UPLOADS_PER_DAY });
+      if (!quota.allowed) throw new AppError(429, 'rate_limited', { retryAfter: quota.retryAfterSeconds });
+      const image = await processDecoration(input);
+      const id = uuidv7(), base = `${mediaPrefix}decorations/${id}`, key = decorationKey(base);
+      const column = slot === 'cover' ? 'coverMediaId' : 'backgroundMediaId';
+      try {
+        await store.put(key, image.body, 'image/webp');
+        return await db.transaction(async (tx) => {
+          const row = await lockOwned(tx, userId);
+          if (row.status === 'suspended') throw new AppError(403, 'profile_suspended');
+          await tx.insert(media).values({ id, ownerUserId: userId, kind: slot, storageKey: base, sha256: image.sha256, mime: 'image/webp', width: image.width, height: image.height, bytes: image.body.length });
+          await tx.update(profile).set({ [column]: id }).where(eq(profile.id, row.id));
+          if (row[column]) await dropMedia(tx, row[column]);
+          await touch(tx, row);
+          await audit(tx, userId, 'profile.decoration_set', row.id, { slot });
+          return decorationUrl(image.sha256);
+        });
+      } catch (err) { await store.delete(key).catch(() => {}); throw err; }
+    },
+    async removeDecoration(userId: string, slot: DecorationSlot): Promise<void> {
+      const column = slot === 'cover' ? 'coverMediaId' : 'backgroundMediaId';
+      await db.transaction(async (tx) => {
+        const row = await lockOwned(tx, userId);
+        if (row.status === 'suspended') throw new AppError(403, 'profile_suspended');
+        if (!row[column]) return;
+        await tx.update(profile).set({ [column]: null }).where(eq(profile.id, row.id));
+        await dropMedia(tx, row[column]);
+        await touch(tx, row);
+        await audit(tx, userId, 'profile.decoration_remove', row.id, { slot });
+      });
+    },
+    async findDecorationFile(sha256: string, ownerUserId?: string): Promise<{ key: string; published: boolean; ownerUserId: string } | null> {
+      const rows = await db.select({ key: media.storageKey, status: profile.status, owner: media.ownerUserId })
+        .from(media).innerJoin(profile, and(eq(profile.userId, media.ownerUserId), or(eq(profile.coverMediaId, media.id), eq(profile.backgroundMediaId, media.id))))
+        .where(and(eq(media.sha256, sha256), inArray(media.kind, ['cover', 'background'])));
+      if (!rows.length) return null;
+      const r = rows.find((v) => v.status === 'published') ?? rows.find((v) => v.owner === ownerUserId) ?? rows[0]!;
+      return { key: decorationKey(r.key), published: r.status === 'published', ownerUserId: r.owner };
+    },
+
     /**
      * Archivo de una variante por hash, para la ruta /media. `published`: lo usa un perfil publicado
      * (se sirve con caché pública); si no, solo su dueño puede verlo (vista previa del panel).
@@ -745,6 +793,8 @@ export function createProfileService(db: Db, opts: ProfileServiceOptions = {}) {
         organization: row.organization,
         locationText: row.locationText,
         avatar: await avatarSha(db, row.avatarMediaId).then((sha) => (sha ? avatarImage(sha) : null)),
+        cover: await avatarSha(db, row.coverMediaId).then((sha) => sha ? decorationUrl(sha) : null),
+        backgroundImage: await avatarSha(db, row.backgroundMediaId).then((sha) => sha ? decorationUrl(sha) : null),
         template: row.template as TemplateId,
         theme: row.theme as ProfileTheme,
         indexable: row.indexable,

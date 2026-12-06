@@ -1,6 +1,8 @@
 // Vista previa del perfil en React (onboarding, editor y Apariencia).
 // Reproduce el marcado de ProfileView.astro con las mismas clases `.pf-*`: si cambias uno, cambia el otro.
 import '../../styles/profile.css';
+import type { CSSProperties } from 'react';
+import { customLinkIcon, profileAppearance } from '../../../modules/profiles/appearance.ts';
 import type { LinkKind, Platform, ProfileTheme } from '../../../modules/profiles/catalog.ts';
 import { TEMPLATES, type TemplateId } from '../../../modules/profiles/catalog.ts';
 import { t } from '../../../platform/i18n.ts';
@@ -25,6 +27,8 @@ export type PreviewData = {
   locationText?: string | null;
   /** URL local (object URL) o de media; sin ella se muestran las iniciales. */
   avatarUrl?: string | null;
+  cover?: string | null;
+  backgroundImage?: string | null;
   template: TemplateId;
   theme: ProfileTheme;
   showEmail?: boolean;
@@ -44,12 +48,27 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
   const used = new Set([...cta, ...portfolio, ...projects].map((l) => l.id));
   const rest = links.filter((l) => !used.has(l.id));
   const mode = data.theme.mode === 'auto' ? undefined : data.theme.mode;
+  const appearance = profileAppearance(data.theme);
+  const iconFor = (l: PreviewLink) => customLinkIcon(data.theme, l.id) ?? linkIcon(l.kind, l.platform);
 
   return (
     <div className="pf-preview" aria-label={label} role="img">
-      <div className="pf-page" data-preset={data.theme.preset} data-theme={mode}>
+      <div
+        className="pf-page"
+        data-preset={data.theme.preset}
+        data-theme={mode}
+        {...appearance.attributes}
+        data-profile-background-image={data.backgroundImage ? 'true' : undefined}
+        style={appearance.variables as CSSProperties}
+      >
+        {data.backgroundImage && (
+          <div className="pf-canvas-image" aria-hidden="true">
+            <img src={data.backgroundImage} alt="" />
+          </div>
+        )}
         <div className="pf">
-          <section className="pf-card">
+          <section className={`pf-card${data.cover ? ' pf-card--cover' : ''}`}>
+            {data.cover && <img className="pf-cover" src={data.cover} alt="" />}
             <header className="pf-head">
               {data.avatarUrl ? (
                 <img
@@ -68,9 +87,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                   {initials(name)}
                 </span>
               )}
-              <p className="pf-name" style={{ fontFamily: 'var(--font-display)', fontWeight: 560 }}>
-                {name}
-              </p>
+              <p className="pf-name">{name}</p>
               {data.headline && <p className="pf-headline">{data.headline}</p>}
               {(data.organization || data.locationText) && (
                 <p className="pf-meta">
@@ -99,7 +116,13 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                 <Icon name="share" />
               </span>
             </div>
-            {(data.showEmail || data.showPhone) && (
+            {data.acceptsContacts !== false && (
+              <span className="btn btn--block" style={{ marginTop: 'var(--space-2)' }}>
+                <Icon name="user-plus" />
+                {t('profile.exchange.open')}
+              </span>
+            )}
+            {(data.showEmail || data.showPhone || data.whatsapp) && (
               <ul className="pf-contact">
                 {data.showEmail && (
                   <li>
@@ -117,7 +140,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                     </span>
                   </li>
                 )}
-                {data.showPhone && data.whatsapp && (
+                {data.whatsapp && (
                   <li>
                     <span className="btn btn--sm">
                       <Icon name="message" />
@@ -133,7 +156,10 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
             <div className="pf-cta">
               {cta.map((l) => (
                 <span key={l.id} className="btn btn--ink btn--lg btn--block">
-                  <span>{l.label}</span>
+                  <span className="row">
+                    {customLinkIcon(data.theme, l.id) && <Icon name={iconFor(l)} />}
+                    {l.label}
+                  </span>
                   <Icon name="arrow-right" />
                 </span>
               ))}
@@ -147,7 +173,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                 {portfolio.map((l) => (
                   <li key={l.id}>
                     <span className="pf-tile">
-                      <Icon name={linkIcon(l.kind, l.platform)} />
+                      <Icon name={iconFor(l)} />
                       <strong>{l.label}</strong>
                       <span>{l.description || displayHost(l.url)}</span>
                     </span>
@@ -165,7 +191,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                   <li key={l.id}>
                     <span className="pf-link pf-link--project">
                       <span className="pf-link__icon">
-                        <Icon name={linkIcon(l.kind, l.platform)} />
+                        <Icon name={iconFor(l)} />
                       </span>
                       <span className="pf-link__text">
                         <span className="pf-link__label">{l.label}</span>
@@ -190,7 +216,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                   <li key={l.id}>
                     <span className="pf-link">
                       <span className="pf-link__icon">
-                        <Icon name={linkIcon(l.kind, l.platform)} />
+                        <Icon name={iconFor(l)} />
                       </span>
                       <span className="pf-link__text">
                         <span className="pf-link__label">{l.label}</span>
@@ -203,18 +229,6 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
-
-          {data.acceptsContacts !== false && (
-            <section className="pf-exchange">
-              <p className="pf-name" style={{ fontSize: 'var(--text-xl)' }}>
-                {t('profile.exchange.title')}
-              </p>
-              <span className="btn btn--block">
-                <Icon name="user-plus" />
-                {t('profile.exchange.open')}
-              </span>
             </section>
           )}
         </div>

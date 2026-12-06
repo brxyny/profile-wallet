@@ -102,6 +102,10 @@
   max-height: 40rem;
   overflow-y: auto;
 }
+.ap-color-row { align-items: center; }
+.ap-color { width: 66px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 3px; background: var(--surface); cursor: pointer; }
+#appearance-preview { scroll-margin-top: var(--space-8); }
+#appearance-preview .pn-preview-frame { max-width: 30rem; margin-inline: auto; }
 
 /* Barra de acciones al pie de un formulario */
 .pn-actions {
@@ -457,3 +461,5 @@ label.btn:has(input:focus-visible) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+.ap-image-thumb { width: 100%; max-height: 130px; object-fit: cover; border-radius: var(--radius-md); }
+.ap-css-code { font-family: var(--font-mono); resize: vertical; width: 100%; }

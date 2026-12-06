@@ -3,6 +3,8 @@
  * página Astro y la vista previa React compartan exactamente el mismo aspecto.
  */
 .pf-page {
+  position: relative;
+  isolation: isolate;
   color: var(--ink);
   min-height: 100dvh;
   padding: var(--space-4) var(--space-4) calc(var(--space-12) + env(safe-area-inset-bottom));
@@ -47,7 +49,7 @@
   right: 0;
   width: 34px;
   height: 34px;
-  background: linear-gradient(225deg, var(--paper) 50%, var(--accent) 50%);
+  background: linear-gradient(225deg, var(--pf-canvas, var(--paper)) 50%, var(--accent) 50%);
   border-bottom-left-radius: 8px;
   box-shadow: -2px 2px 6px rgb(0 0 0 / 0.08);
 }
@@ -85,6 +87,8 @@
   border-radius: 10px;
 }
 .pf-name {
+  font-family: var(--font-display);
+  font-weight: 560;
   font-size: var(--text-3xl);
   line-height: 1.05;
   color: var(--ink);
@@ -358,3 +362,86 @@
   min-height: auto;
   padding: var(--space-4);
 }
+
+/* Personalización avanzada. El mismo adaptador produce los atributos en servidor y preview. */
+.pf-page[data-profile-accent="custom"] {
+  --accent: var(--pf-accent-light-accent);
+  --accent-ink: var(--pf-accent-light-ink);
+  --accent-hover: var(--pf-accent-light-hover);
+  --accent-soft: var(--pf-accent-light-soft);
+  --accent-soft-ink: var(--pf-accent-light-softInk);
+}
+.pf-page[data-profile-accent="custom"][data-profile-mode="dark"] {
+  --accent: var(--pf-accent-dark-accent);
+  --accent-ink: var(--pf-accent-dark-ink);
+  --accent-hover: var(--pf-accent-dark-hover);
+  --accent-soft: var(--pf-accent-dark-soft);
+  --accent-soft-ink: var(--pf-accent-dark-softInk);
+}
+@media (prefers-color-scheme: dark) {
+  .pf-page[data-profile-accent="custom"][data-profile-mode="auto"] {
+    --accent: var(--pf-accent-dark-accent);
+    --accent-ink: var(--pf-accent-dark-ink);
+    --accent-hover: var(--pf-accent-dark-hover);
+    --accent-soft: var(--pf-accent-dark-soft);
+    --accent-soft-ink: var(--pf-accent-dark-softInk);
+  }
+}
+.pf-page[data-profile-canvas="custom"] {
+  background: linear-gradient(160deg, var(--pf-canvas-tint), var(--pf-canvas));
+}
+.pf-page[data-profile-background="solid"] { background: var(--pf-canvas, var(--paper)); }
+.pf-page[data-profile-background="dots"] {
+  background: radial-gradient(circle, var(--pf-canvas-tint, var(--accent-soft)) 1px, transparent 1px) 0 0 / 18px 18px, var(--pf-canvas, var(--paper));
+}
+.pf-page[data-profile-canvas="custom"] .pf-section > h2,
+.pf-page[data-profile-canvas="custom"] .pf-foot,
+.pf-page[data-profile-canvas="custom"] .pf-foot .btn,
+.pf-page[data-profile-canvas="custom"] .pf-foot a:hover {
+  color: var(--pf-canvas-ink);
+}
+.pf-page[data-profile-layout="centered"] .pf-head { justify-items: center; text-align: center; }
+.pf-page[data-profile-layout="centered"] .pf-meta,
+.pf-page[data-profile-layout="centered"] .pf-contact { justify-content: center; }
+.pf-page[data-profile-layout="centered"] .pf-bio { text-align: center; }
+.pf-page[data-profile-layout="compact"] .pf-card { padding: var(--space-5) var(--space-4); }
+.pf-page[data-profile-layout="compact"] .pf-head { grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: var(--space-3); }
+.pf-page[data-profile-layout="compact"] .pf-head .pf-avatar { grid-column: 1; grid-row: 1 / span 3; width: 72px; height: 72px; margin: 0; }
+.pf-page[data-profile-layout="compact"] .pf-head > :not(.pf-avatar) { grid-column: 2; }
+.pf-page[data-profile-layout="compact"] .pf-card::before { height: 48px; }
+.pf-page[data-profile-font="modern"] { --font-display: var(--font-ui); }
+.pf-page[data-profile-font="mono"] { --font-display: var(--font-mono); }
+.pf-page[data-profile-corners="soft"] { --radius-xl: 12px; --radius-lg: 10px; --radius-md: 8px; --radius-sm: 5px; --radius-full: 12px; }
+.pf-page[data-profile-corners="square"] { --radius-xl: 3px; --radius-lg: 3px; --radius-md: 3px; --radius-sm: 2px; --radius-full: 3px; }
+.pf-page[data-profile-card="flat"] .pf-card { box-shadow: none; }
+.pf-page[data-profile-card="outline"] .pf-card { box-shadow: none; border: 2px solid var(--line-strong); }
+.pf-page[data-profile-card="flat"] .pf-card::before,
+.pf-page[data-profile-card="flat"] .pf-card::after,
+.pf-page[data-profile-card="outline"] .pf-card::before,
+.pf-page[data-profile-card="outline"] .pf-card::after { display: none; }
+.pf-page[data-profile-links="outline"] .pf-link { border: 2px solid var(--accent); }
+.pf-page[data-profile-links="minimal"] .pf-link { border-color: transparent; box-shadow: none; }
+.pf-page[data-profile-links="minimal"] .pf-link__icon { background: transparent; color: var(--accent); }
+/* Variables del editor CSS avanzado: solamente declaraciones numéricas validadas. */
+.pf-page .pf-card { border-radius: var(--pf-css-card-radius, var(--radius-xl)); }
+.pf-page .pf-card { padding: var(--pf-css-card-padding, var(--space-6)) var(--pf-css-card-padding, var(--space-5)) var(--pf-css-card-padding, var(--space-5)); }
+.pf-page[data-profile-layout="compact"] .pf-card { padding: var(--pf-css-card-padding, var(--space-5)) var(--pf-css-card-padding, var(--space-4)); }
+.pf-page .pf-name { font-size: var(--pf-css-name-size, var(--text-3xl)); font-weight: var(--pf-css-name-weight, 560); }
+.pf-page .pf-link { border-radius: var(--pf-css-link-radius, var(--radius-lg)); min-height: var(--pf-css-link-height, 60px); }
+.pf-page .pf-links { gap: var(--pf-css-link-gap, var(--space-2)); }
+.pf-page .pf-avatar--circle { border-radius: var(--pf-css-avatar-radius, 50%); }
+.pf-page .pf-avatar--rounded { border-radius: var(--pf-css-avatar-radius, 28%); }
+.pf-page .pf-avatar--square { border-radius: var(--pf-css-avatar-radius, 10px); }
+
+/* Decorative media remains behind the content and never covers the controls. */
+.pf-canvas-image { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.pf-canvas-image img { width: 100%; height: 100%; object-fit: cover; }
+.pf-canvas-image::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / 68%); }
+.pf-page[data-profile-background-image="true"] .pf-section > h2,
+.pf-page[data-profile-background-image="true"] .pf-foot,
+.pf-page[data-profile-background-image="true"] .pf-foot .btn,
+.pf-page[data-profile-background-image="true"] .pf-foot a:hover { color: #fff; }
+.pf-cover { position: absolute; inset: 0 0 auto; width: 100%; height: 160px; object-fit: cover; z-index: -1; }
+.pf-page .pf-card--cover { padding-top: 130px; }
+.pf-page[data-profile-layout="compact"] .pf-card--cover { padding-top: 168px; }
+.pf-card--cover::before { display: none; }

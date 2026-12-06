@@ -118,5 +118,26 @@ export type ThemePreset = (typeof THEME_PRESETS)[number];
 export type ThemeMode = 'auto' | 'light' | 'dark';
 export type AvatarShape = 'circle' | 'rounded' | 'square';
 
-/** Esquema de `profile.theme` (se validará con Zod en la fase C). */
-export type ProfileTheme = { preset: ThemePreset; mode: ThemeMode; avatarShape: AvatarShape };
+export const PROFILE_LAYOUTS = ['classic', 'centered', 'compact'] as const;
+export const PROFILE_FONTS = ['editorial', 'modern', 'mono'] as const;
+export const PROFILE_CORNERS = ['rounded', 'soft', 'square'] as const;
+export const PROFILE_BACKGROUNDS = ['gradient', 'solid', 'dots'] as const;
+export const PROFILE_CARDS = ['paper', 'flat', 'outline'] as const;
+export const PROFILE_LINK_STYLES = ['card', 'outline', 'minimal'] as const;
+export const PROFILE_ICONS = ['link', 'globe', 'camera', 'code', 'briefcase', 'bag', 'cap', 'image', 'user', 'heart', 'sparkle', 'mail', 'calendar'] as const;
+export type ProfileIcon = (typeof PROFILE_ICONS)[number];
+export type ProfileAppearance = {
+  accent?: string;
+  background?: string;
+  layout?: (typeof PROFILE_LAYOUTS)[number];
+  font?: (typeof PROFILE_FONTS)[number];
+  corners?: (typeof PROFILE_CORNERS)[number];
+  backgroundStyle?: (typeof PROFILE_BACKGROUNDS)[number];
+  cardStyle?: (typeof PROFILE_CARDS)[number];
+  linkStyle?: (typeof PROFILE_LINK_STYLES)[number];
+  linkIcons?: Record<string, ProfileIcon>;
+  css?: string;
+};
+
+/** Esquema persistido en JSON: los perfiles anteriores funcionan sin personalización avanzada. */
+export type ProfileTheme = { preset: ThemePreset; mode: ThemeMode; avatarShape: AvatarShape; custom?: ProfileAppearance };

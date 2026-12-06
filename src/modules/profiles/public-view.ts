@@ -17,6 +17,8 @@ export function asPublic(p: OwnerProfile, links: OwnerLink[] = []): PublicProfil
     avatar: p.avatar
       ? { src: p.avatar.url256, srcset: `${p.avatar.url128} 128w, ${p.avatar.url256} 256w, ${p.avatar.url512} 512w` }
       : null,
+    cover: p.cover,
+    backgroundImage: p.backgroundImage,
     template: p.template,
     theme: p.theme,
     indexable: p.indexable,

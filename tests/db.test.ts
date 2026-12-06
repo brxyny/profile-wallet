@@ -147,12 +147,16 @@ test('portada y ejemplos públicos funcionan sin DEMO_MODE, sin recibir datos ni
   assert.match(sample.body, /Perfil de ejemplo/);
 });
 
+let nextTestClient = 1;
+
 /** Entra con código de correo y devuelve la cookie de sesión. */
 async function signIn(email: string): Promise<string> {
+  // Las cuentas de prueba simulan clientes distintos y no comparten la cuota de acceso por IP.
+  const headers = { ...json, 'x-forwarded-for': `192.0.2.${nextTestClient++}` };
   const r1 = await app.inject({
     method: 'POST',
     url: '/api/auth/email-otp/send-verification-otp',
-    headers: json,
+    headers,
     payload: { email, type: 'sign-in' },
   });
   assert.equal(r1.statusCode, 200, r1.body);
@@ -161,7 +165,7 @@ async function signIn(email: string): Promise<string> {
   const r2 = await app.inject({
     method: 'POST',
     url: '/api/auth/sign-in/email-otp',
-    headers: json,
+    headers,
     payload: { email, otp },
   });
   assert.equal(r2.statusCode, 200, r2.body);
@@ -397,6 +401,47 @@ async function ownerWith(email: string, slug: string, links: unknown[] = []): Pr
   assert.equal(r.statusCode, 201, r.body);
   return cookie;
 }
+
+test('apariencia avanzada: guarda, renderiza, restaura y valida opciones en perfiles reales', { skip }, async () => {
+  const cookie = await ownerWith('appearance@example.com', 'perfil-apariencia', [
+    { kind: 'link', label: 'Mi web', url: 'https://example.com' },
+  ]);
+  const links = (await app.inject({ url: '/api/v1/profile/links', headers: { cookie } })).json();
+  const base = { preset: 'tinta', mode: 'dark', avatarShape: 'square' };
+  const theme = {
+    ...base,
+    custom: {
+      accent: '#f0a500',
+      background: '#172c42',
+      layout: 'centered',
+      font: 'modern',
+      corners: 'square',
+      cardStyle: 'outline',
+      linkStyle: 'minimal',
+      backgroundStyle: 'dots',
+      css: '.pf-card { border-radius: 24px; }',
+      linkIcons: { [links[0].id]: 'heart' },
+    },
+  };
+  const patch = (theme: object) =>
+    app.inject({ method: 'PATCH', url: '/api/v1/profile', headers: { ...json, cookie }, payload: { theme } });
+  const update = await patch(theme);
+  assert.equal(update.statusCode, 200, update.body);
+  assert.deepEqual(update.json().theme, theme);
+  const page = await app.inject('/perfil-apariencia');
+  assert.equal(page.statusCode, 200);
+  assert.match(page.body, /data-profile-layout="centered"/);
+  assert.match(page.body, /data-profile-links="minimal"/);
+  assert.match(page.body, /--pf-canvas:#172c42/);
+  assert.match(page.body, /--pf-css-card-radius:24px/);
+  const editor = await app.inject({ url: '/panel/apariencia', headers: { cookie } });
+  assert.equal(editor.statusCode, 200);
+  assert.match(editor.body, /Restablecer estilo avanzado/);
+  assert.equal((await patch({ ...base, custom: { accent: 'red;display:none' } })).statusCode, 422);
+  assert.equal((await patch(base)).statusCode, 200);
+  const reset = await app.inject('/perfil-apariencia');
+  assert.doesNotMatch(reset.body, /data-profile-layout=|--pf-canvas:#172c42/);
+});
 
 test('intercambio anónimo y con cuenta: consentimiento, deduplicación, aislamiento, notas y exportación', { skip }, async () => {
   const a = await ownerWith('contact-recipient@example.com', 'contact-recipient');
@@ -715,6 +760,58 @@ test('foto de perfil: valida, quita metadatos, se sirve solo si está publicada 
 function readdirRecursive(dir: string): string[] {
   return readdirSync(dir, { recursive: true, encoding: 'utf8' }).map((p) => join(dir, p));
 }
+
+test('decoración del perfil: portada y fondo optimizados, con acceso privado y retirada', { skip }, async () => {
+  const cookie = await ownerWith('decoration@example.com', 'perfil-decoracion');
+  const cover = await sharp({ create: { width: 1500, height: 600, channels: 3, background: '#b68' } })
+    .jpeg()
+    .withExif({ IFD0: { Make: 'CamaraPrueba' } })
+    .toBuffer();
+  const background = await sharp({ create: { width: 400, height: 800, channels: 3, background: '#268' } })
+    .png()
+    .toBuffer();
+  const put = (slot: string, payload: Buffer, type = 'image/jpeg') =>
+    app.inject({
+      method: 'PUT',
+      url: `/api/v1/profile/decoration/${slot}`,
+      headers: { origin: ORIGIN, cookie, 'content-type': type },
+      payload,
+    });
+  assert.equal((await put('cover', Buffer.from('not an image'))).statusCode, 422);
+  assert.equal((await put('other', cover)).statusCode, 422);
+  const a = await put('cover', cover);
+  const b = await put('background', background, 'image/png');
+  assert.equal(a.statusCode, 200, a.body);
+  assert.equal(b.statusCode, 200, b.body);
+  const url = a.json().url,
+    bg = b.json().url;
+  const image = await app.inject(url);
+  assert.equal(image.statusCode, 200);
+  assert.equal(image.headers['cache-control'], 'public, max-age=0, must-revalidate');
+  const meta = await sharp(image.rawPayload).metadata();
+  assert.equal(meta.width, 1200);
+  assert.equal(meta.exif, undefined);
+  const page = await app.inject('/perfil-decoracion');
+  assert.ok(page.body.includes(url) && page.body.includes(bg));
+  assert.match(page.body, /pf-card--cover/);
+  await app.inject({ method: 'POST', url: '/api/v1/profile/unpublish', headers: { origin: ORIGIN, cookie } });
+  assert.equal((await app.inject(url)).statusCode, 404);
+  assert.equal((await app.inject({ url, headers: { cookie } })).headers['cache-control'], 'private, no-store');
+  assert.equal(
+    (
+      await app.inject({
+        method: 'DELETE',
+        url: '/api/v1/profile/decoration/cover',
+        headers: { origin: ORIGIN, cookie },
+      })
+    ).statusCode,
+    204,
+  );
+  assert.equal((await app.inject({ url, headers: { cookie } })).statusCode, 404);
+  const owner = (await app.inject({ url: '/api/v1/profile', headers: { cookie } })).json();
+  assert.equal(owner.cover, null);
+  assert.equal(owner.backgroundImage, bg);
+});
 
 test('Wallet: pase de Apple con foto opcional, solo para su dueño; Google sin configurar (fase D)', {
   skip,

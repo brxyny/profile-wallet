@@ -34,7 +34,11 @@ const links = real
           theme: p.theme,
           links,
           avatarUrl: real?.avatar?.url256 ?? null,
+          cover: real?.cover ?? null,
+          backgroundImage: real?.backgroundImage ?? null,
           showEmail: real ? real.contact.showEmail : DEMO_OWNER_PRIVATE.showEmail,
+          showPhone: real ? real.contact.showPhone : DEMO_OWNER_PRIVATE.showPhone,
+          whatsapp: real ? real.contact.whatsappEnabled : DEMO_OWNER_PRIVATE.whatsappEnabled,
           acceptsContacts: real ? real.acceptsContacts : DEMO_OWNER_PRIVATE.acceptsContacts,
         }}
       />

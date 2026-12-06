@@ -25,6 +25,8 @@ export type PublicProfile = {
   organization: string | null;
   locationText: string | null;
   avatar: { src: string; srcset: string } | null;
+  cover?: string | null;
+  backgroundImage?: string | null;
   template: TemplateId;
   theme: ProfileTheme;
   indexable: boolean;

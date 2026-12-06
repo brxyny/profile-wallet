@@ -18,7 +18,7 @@ Profile Wallet is an open-source, self-hostable digital business card and profes
 
 ### Features
 
-- Customizable public profiles and stable QR codes.
+- Public web profiles with simple and advanced appearance editing, plus stable QR codes. See the [profile customization guide](docs/18-personalizacion.md#english).
 - vCard downloads that work with standard contact apps.
 - Voluntary contact exchange without mandatory visitor registration.
 - Private contact inbox, notes, archiving and CSV/vCard export.
@@ -39,7 +39,7 @@ Profile Wallet es una plataforma de código abierto y autoalojable para crear ta
 
 ### Funcionalidades
 
-- Perfiles públicos personalizables y códigos QR permanentes.
+- Perfiles web públicos con edición de apariencia simple y avanzada, y códigos QR permanentes. Consulta la [guía de personalización](docs/18-personalizacion.md#español).
 - Descarga de contactos en formato vCard, compatible con las agendas habituales.
 - Intercambio voluntario de contactos sin registro obligatorio para el visitante.
 - Bandeja privada de contactos, notas, archivado y exportación CSV/vCard.

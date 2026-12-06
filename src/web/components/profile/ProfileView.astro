@@ -3,6 +3,7 @@
 // No lee la sesión ni cabeceras de la petición: el HTML es idéntico para todo visitante (ADR-0007).
 import '../../styles/profile.css';
 import { TEMPLATES } from '../../../modules/profiles/catalog.ts';
+import { customLinkIcon, profileAppearance } from '../../../modules/profiles/appearance.ts';
 import type { PublicLink, PublicProfile } from '../../../modules/profiles/types.ts';
 import { config } from '../../../platform/config.ts';
 import { formatPhone, t } from '../../../platform/i18n.ts';
@@ -26,8 +27,11 @@ const shown = new Set([...cta, ...projects, ...portfolio].map((l) => l.id));
 const rest: PublicLink[] = p.links.filter((l) => !shown.has(l.id));
 const hasContact = Boolean(p.email || p.phoneE164);
 const name = p.displayName;
+const appearance = profileAppearance(p.theme);
+const iconFor = (l: PublicLink) => customLinkIcon(p.theme, l.id) ?? linkIcon(l.kind, l.platform);
 ---
-<div class="pf-page" data-preset={p.theme.preset}>
+<div class="pf-page" data-preset={p.theme.preset} {...appearance.attributes} data-profile-background-image={p.backgroundImage ? 'true' : undefined} style={appearance.style}>
+  {p.backgroundImage && <div class="pf-canvas-image" aria-hidden="true"><img src={p.backgroundImage} alt="" decoding="async" /></div>}
   <article class="pf" data-profile={p.slug} data-code={p.shortCode} data-demo={cfg.demoMode || example ? 'true' : undefined}>
     {
       p.isSample && (
@@ -38,7 +42,8 @@ const name = p.displayName;
     }
     {example && <p class="small muted" style="text-align: center">{t('profile.sample.note', { template: t(`common.templates.${p.template}`) })}</p>}
 
-    <section class="pf-card" aria-labelledby="pf-name">
+    <section class:list={['pf-card', { 'pf-card--cover': Boolean(p.cover) }]} aria-labelledby="pf-name">
+      {p.cover && <img class="pf-cover" src={p.cover} alt="" decoding="async" />}
       <header class="pf-head">
         <Avatar name={name} shape={p.theme.avatarShape} src={p.avatar} />
         <h1 class="pf-name" id="pf-name">{name}</h1>
@@ -132,7 +137,7 @@ const name = p.displayName;
         <div class="pf-cta">
           {cta.map((l) => (
             <a class="btn btn--ink btn--lg btn--block" href={l.url} rel="noopener nofollow ugc" data-action="link" data-link={l.id}>
-              <span>{l.label}</span>
+              <span class="row">{customLinkIcon(p.theme, l.id) && <Icon name={iconFor(l)} />}{l.label}</span>
               <Icon name="arrow-right" />
             </a>
           ))}
@@ -148,7 +153,7 @@ const name = p.displayName;
             {portfolio.map((l) => (
               <li>
                 <a class="pf-tile" href={l.url} rel="noopener nofollow ugc" data-action="link" data-link={l.id}>
-                  <Icon name={linkIcon(l.kind, l.platform)} />
+                  <Icon name={iconFor(l)} />
                   <strong>{l.label}</strong>
                   <span>{l.description ?? displayHost(l.url)}</span>
                 </a>
@@ -167,7 +172,7 @@ const name = p.displayName;
             {projects.map((l) => (
               <li>
                 <a class="pf-link pf-link--project" href={l.url} rel="noopener nofollow ugc" data-action="link" data-link={l.id}>
-                  <span class="pf-link__icon"><Icon name={linkIcon(l.kind, l.platform)} /></span>
+                  <span class="pf-link__icon"><Icon name={iconFor(l)} /></span>
                   <span class="pf-link__text">
                     <span class="pf-link__label">{l.label}</span>
                     {l.description && <span class="pf-link__desc">{l.description}</span>}
@@ -190,7 +195,7 @@ const name = p.displayName;
             {rest.map((l) => (
               <li>
                 <a class="pf-link" href={l.url} rel="noopener nofollow ugc" data-action="link" data-link={l.id}>
-                  <span class="pf-link__icon"><Icon name={linkIcon(l.kind, l.platform)} /></span>
+                  <span class="pf-link__icon"><Icon name={iconFor(l)} /></span>
                   <span class="pf-link__text">
                     <span class="pf-link__label">{l.label}</span>
                     <span class="pf-link__host">{displayHost(l.url)}</span>

@@ -133,7 +133,7 @@ export function useSaver(live: boolean) {
 }
 
 /** Barra fija de guardado con indicador de cambios pendientes. */
-export function SaveBar({ dirty, saving, onReset }: { dirty: boolean; saving: boolean; onReset?: () => void }) {
+export function SaveBar({ dirty, saving, onReset, disabled = false }: { dirty: boolean; saving: boolean; onReset?: () => void; disabled?: boolean }) {
   return (
     <div className="pn-actions">
       <span className="muted" aria-live="polite">
@@ -144,7 +144,7 @@ export function SaveBar({ dirty, saving, onReset }: { dirty: boolean; saving: bo
           {t('common.actions.cancel')}
         </button>
       )}
-      <button type="submit" className="btn btn--primary" aria-busy={saving || undefined} disabled={saving || !dirty}>
+      <button type="submit" className="btn btn--primary" aria-busy={saving || undefined} disabled={saving || !dirty || disabled}>
         {saving ? t('common.actions.saving') : t('common.actions.save')}
       </button>
     </div>

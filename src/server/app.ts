@@ -7,6 +7,7 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import { ZodError } from 'zod';
 import { demoResolveCode } from '../demo/profiles.ts';
 import { AVATAR_SIZES, type AvatarSize } from '../modules/media/avatar.ts';
+import { DECORATION_SIZE } from '../modules/media/decoration.ts';
 import type { SlugResolution } from '../modules/profiles/types.ts';
 import type { AppConfig } from '../platform/config.ts';
 import { closeDb, pingDb } from '../platform/db/index.ts';
@@ -35,7 +36,7 @@ export type BuildOptions = {
 };
 
 const SHORT_CODE = /^[a-hj-km-np-z2-9]{8}$/;
-const MEDIA_FILE = /^([0-9a-f]{64})-(\d{3})\.webp$/;
+const MEDIA_FILE = /^([0-9a-f]{64})-([1-9]\d{2,3})\.webp$/;
 
 export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   const { config } = opts;
@@ -112,21 +113,29 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   // Si no está publicado, solo su dueño la ve (vista previa del panel), sin caché compartida.
   app.get<{ Params: { file: string } }>('/media/:file', async (req, reply) => {
     const m = MEDIA_FILE.exec(req.params.file);
-    const size = Number(m?.[2]) as AvatarSize;
-    if (!m || !AVATAR_SIZES.includes(size) || !services.profiles || !services.media) {
+    const size = Number(m?.[2]);
+    const isDecoration = size === DECORATION_SIZE;
+    if (!m || (!isDecoration && !AVATAR_SIZES.includes(size as AvatarSize)) || !services.profiles || !services.media) {
       throw new AppError(404, 'not_found');
     }
-    const found = await services.profiles.findAvatarFile(m[1]!, size);
+    const sha = m[1]!;
+    let found = isDecoration
+      ? await services.profiles.findDecorationFile(sha)
+      : await services.profiles.findAvatarFile(sha, size as AvatarSize);
     if (!found) throw new AppError(404, 'not_found');
     if (!found.published) {
       const { session } = await services.readSession(fromNodeHeaders(req.headers));
-      if (session?.userId !== found.ownerUserId) throw new AppError(404, 'not_found');
+      if (isDecoration && session?.userId && session.userId !== found.ownerUserId) {
+        found = await services.profiles.findDecorationFile(sha, session.userId);
+      }
+      if (!found || (!found.published && session?.userId !== found.ownerUserId)) throw new AppError(404, 'not_found');
     }
     const body = await services.media.get(found.key);
     if (!body) throw new AppError(404, 'not_found');
+    const publicCache = isDecoration ? 'public, max-age=0, must-revalidate' : 'public, max-age=31536000, immutable';
     return reply
       .header('content-type', 'image/webp')
-      .header('cache-control', found.published ? 'public, max-age=31536000, immutable' : 'private, no-store')
+      .header('cache-control', found.published ? publicCache : 'private, no-store')
       .send(Buffer.from(body));
   });
 

@@ -29,8 +29,16 @@ export async function api<T = unknown>(method: string, url: string, body?: unkno
 
 /** Sube la foto tal cual (el servidor la valida, recorta y convierte). */
 export async function uploadAvatar(file: File): Promise<ApiResult<{ avatar: { url128: string; url256: string } }>> {
+  return uploadImage('/api/v1/profile/avatar', file);
+}
+
+export async function uploadDecoration(file: File, slot: 'cover' | 'background'): Promise<ApiResult<{ url: string }>> {
+  return uploadImage(`/api/v1/profile/decoration/${slot}`, file);
+}
+
+async function uploadImage<T>(url: string, file: File): Promise<ApiResult<T>> {
   try {
-    const res = await fetch('/api/v1/profile/avatar', {
+    const res = await fetch(url, {
       method: 'PUT',
       credentials: 'same-origin',
       headers: { 'content-type': file.type || 'application/octet-stream' },

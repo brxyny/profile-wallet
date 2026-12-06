@@ -47,6 +47,8 @@ const previewLinks = links ? links.filter((l) => l.visible) : demo.links;
         }}
         preview={{
           theme: p.theme,
+          cover: real?.cover ?? null,
+          backgroundImage: real?.backgroundImage ?? null,
           links: previewLinks,
           acceptsContacts: real ? real.acceptsContacts : priv.acceptsContacts,
         }}
