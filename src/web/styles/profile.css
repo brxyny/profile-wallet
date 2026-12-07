@@ -3,6 +3,7 @@
  * página Astro y la vista previa React compartan exactamente el mismo aspecto.
  */
 .pf-page {
+  container-type: inline-size;
   position: relative;
   isolation: isolate;
   color: var(--ink);
@@ -16,6 +17,7 @@
   width: min(var(--w-profile), 100%);
   margin-inline: auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 .pf-sample {
@@ -92,6 +94,10 @@
   font-size: var(--text-3xl);
   line-height: 1.05;
   color: var(--ink);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  font-optical-sizing: auto;
+  overflow-wrap: anywhere;
 }
 .pf-headline {
   font-size: var(--text-lg);
@@ -110,6 +116,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .pf-meta svg {
   width: 15px;
@@ -121,10 +129,21 @@
 }
 .pf-actions {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
   margin-top: var(--space-5);
 }
+.pf-actions > .btn--primary, .pf-card > .btn--block, .pf-cta > .btn {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.2;
+  padding: var(--space-2) var(--space-3);
+}
+.pf-card .btn svg, .pf-cta .btn svg { flex-shrink: 0; }
+.pf-cta > .btn { justify-content: space-between; }
+.pf-cta > .btn .row { min-width: 0; }
 .pf-contact {
   display: flex;
   flex-wrap: wrap;
@@ -133,7 +152,7 @@
   padding: 0;
   list-style: none;
 }
-.pf-contact a {
+.pf-contact a, .pf-contact-item {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -339,6 +358,7 @@
   text-decoration: none;
   padding-block: var(--space-2);
 }
+.pf-foot .pf-preview-link { color: inherit; text-decoration: none; padding-block: var(--space-2); }
 .pf-foot a:hover {
   color: var(--ink);
   text-decoration: underline;
@@ -351,16 +371,14 @@
   letter-spacing: 0.02em;
 }
 
-/* Vista previa reducida (onboarding y panel) */
+/* Vista previa (onboarding y panel): dimensiones reales y mismas reglas de contenido. */
 .pf-preview {
-  --w-profile: 100%;
   border-radius: var(--radius-xl);
   overflow: hidden;
   pointer-events: none;
 }
 .pf-preview .pf-page {
   min-height: auto;
-  padding: var(--space-4);
 }
 
 /* Personalización avanzada. El mismo adaptador produce los atributos en servidor y preview. */
@@ -445,3 +463,12 @@
 .pf-page .pf-card--cover { padding-top: 130px; }
 .pf-page[data-profile-layout="compact"] .pf-card--cover { padding-top: 168px; }
 .pf-card--cover::before { display: none; }
+
+/* Se adapta al ancho del perfil, no al de la ventana: también funciona dentro del editor. */
+@container (max-width: 300px) {
+  .pf-actions > .btn--primary, .pf-card > .btn--block { font-size: var(--text-sm); padding-inline: var(--space-2); }
+  .pf-page[data-profile-layout="compact"] .pf-head, .pf-head { grid-template-columns: minmax(0, 1fr); }
+  .pf-page[data-profile-layout="compact"] .pf-head .pf-avatar, .pf-page[data-profile-layout="compact"] .pf-head > :not(.pf-avatar) { grid-column: 1; grid-row: auto; }
+  .pf-grid { grid-template-columns: minmax(0, 1fr); }
+  .pf-tile { aspect-ratio: 2 / 1; }
+}

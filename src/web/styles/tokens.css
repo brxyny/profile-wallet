@@ -187,42 +187,42 @@
  * Temas del perfil público (profile.theme.preset). Cada uno redefine solo el acento.
  * Se aplican con [data-preset] en el contenedor del perfil; el modo (auto/claro/oscuro) con [data-theme] en <html>.
  */
-[data-preset="arcilla"] {
+[data-preset="arcilla"]:where(:not([data-profile-accent="custom"])) {
   --accent: #a9432a;
   --accent-hover: #8f3622;
   --accent-soft: #f4e2d9;
   --accent-soft-ink: #7a2f1c;
   --accent-ink: #fff;
 }
-[data-preset="tinta"] {
+[data-preset="tinta"]:where(:not([data-profile-accent="custom"])) {
   --accent: #24406b;
   --accent-hover: #1a3156;
   --accent-soft: #dfe6f1;
   --accent-soft-ink: #1a3156;
   --accent-ink: #fff;
 }
-[data-preset="bosque"] {
+[data-preset="bosque"]:where(:not([data-profile-accent="custom"])) {
   --accent: #2c5e45;
   --accent-hover: #214a36;
   --accent-soft: #dcebe2;
   --accent-soft-ink: #1d4331;
   --accent-ink: #fff;
 }
-[data-preset="mar"] {
+[data-preset="mar"]:where(:not([data-profile-accent="custom"])) {
   --accent: #17657f;
   --accent-hover: #114f64;
   --accent-soft: #d8ebf1;
   --accent-soft-ink: #0f4659;
   --accent-ink: #fff;
 }
-[data-preset="grafito"] {
+[data-preset="grafito"]:where(:not([data-profile-accent="custom"])) {
   --accent: #3b3f46;
   --accent-hover: #2a2d33;
   --accent-soft: #e3e3e1;
   --accent-soft-ink: #2a2d33;
   --accent-ink: #fff;
 }
-[data-preset="ciruela"] {
+[data-preset="ciruela"]:where(:not([data-profile-accent="custom"])) {
   --accent: #7b345c;
   --accent-hover: #632849;
   --accent-soft: #f1dfe8;
@@ -231,42 +231,42 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) [data-preset="arcilla"]:not([data-theme="light"]) {
+  :root:not([data-theme="light"]) [data-preset="arcilla"]:not([data-theme="light"]):where(:not([data-profile-accent="custom"])) {
     --accent: #e8896b;
     --accent-hover: #f0a088;
     --accent-soft: #3a2119;
     --accent-soft-ink: #f4b8a5;
     --accent-ink: #1e0f09;
   }
-  :root:not([data-theme="light"]) [data-preset="tinta"]:not([data-theme="light"]) {
+  :root:not([data-theme="light"]) [data-preset="tinta"]:not([data-theme="light"]):where(:not([data-profile-accent="custom"])) {
     --accent: #8fb1e6;
     --accent-hover: #a9c4ee;
     --accent-soft: #18243a;
     --accent-soft-ink: #b8cdf0;
     --accent-ink: #0b1424;
   }
-  :root:not([data-theme="light"]) [data-preset="bosque"]:not([data-theme="light"]) {
+  :root:not([data-theme="light"]) [data-preset="bosque"]:not([data-theme="light"]):where(:not([data-profile-accent="custom"])) {
     --accent: #7fcaa2;
     --accent-hover: #9ad8b6;
     --accent-soft: #152b20;
     --accent-soft-ink: #a6dcbf;
     --accent-ink: #08170f;
   }
-  :root:not([data-theme="light"]) [data-preset="mar"]:not([data-theme="light"]) {
+  :root:not([data-theme="light"]) [data-preset="mar"]:not([data-theme="light"]):where(:not([data-profile-accent="custom"])) {
     --accent: #6cc3de;
     --accent-hover: #8ed2e7;
     --accent-soft: #0f2a33;
     --accent-soft-ink: #a3dbec;
     --accent-ink: #061a21;
   }
-  :root:not([data-theme="light"]) [data-preset="grafito"]:not([data-theme="light"]) {
+  :root:not([data-theme="light"]) [data-preset="grafito"]:not([data-theme="light"]):where(:not([data-profile-accent="custom"])) {
     --accent: #d6d4cf;
     --accent-hover: #e8e6e1;
     --accent-soft: #2a2c30;
     --accent-soft-ink: #e3e1dc;
     --accent-ink: #151619;
   }
-  :root:not([data-theme="light"]) [data-preset="ciruela"]:not([data-theme="light"]) {
+  :root:not([data-theme="light"]) [data-preset="ciruela"]:not([data-theme="light"]):where(:not([data-profile-accent="custom"])) {
     --accent: #e59ac3;
     --accent-hover: #eeb3d3;
     --accent-soft: #331a28;
@@ -274,48 +274,48 @@
     --accent-ink: #220d18;
   }
 }
-[data-theme="dark"][data-preset="arcilla"],
-[data-theme="dark"] [data-preset="arcilla"] {
+[data-theme="dark"][data-preset="arcilla"]:where(:not([data-profile-accent="custom"])),
+[data-theme="dark"] [data-preset="arcilla"]:where(:not([data-profile-accent="custom"])) {
   --accent: #e8896b;
   --accent-hover: #f0a088;
   --accent-soft: #3a2119;
   --accent-soft-ink: #f4b8a5;
   --accent-ink: #1e0f09;
 }
-[data-theme="dark"][data-preset="tinta"],
-[data-theme="dark"] [data-preset="tinta"] {
+[data-theme="dark"][data-preset="tinta"]:where(:not([data-profile-accent="custom"])),
+[data-theme="dark"] [data-preset="tinta"]:where(:not([data-profile-accent="custom"])) {
   --accent: #8fb1e6;
   --accent-hover: #a9c4ee;
   --accent-soft: #18243a;
   --accent-soft-ink: #b8cdf0;
   --accent-ink: #0b1424;
 }
-[data-theme="dark"][data-preset="bosque"],
-[data-theme="dark"] [data-preset="bosque"] {
+[data-theme="dark"][data-preset="bosque"]:where(:not([data-profile-accent="custom"])),
+[data-theme="dark"] [data-preset="bosque"]:where(:not([data-profile-accent="custom"])) {
   --accent: #7fcaa2;
   --accent-hover: #9ad8b6;
   --accent-soft: #152b20;
   --accent-soft-ink: #a6dcbf;
   --accent-ink: #08170f;
 }
-[data-theme="dark"][data-preset="mar"],
-[data-theme="dark"] [data-preset="mar"] {
+[data-theme="dark"][data-preset="mar"]:where(:not([data-profile-accent="custom"])),
+[data-theme="dark"] [data-preset="mar"]:where(:not([data-profile-accent="custom"])) {
   --accent: #6cc3de;
   --accent-hover: #8ed2e7;
   --accent-soft: #0f2a33;
   --accent-soft-ink: #a3dbec;
   --accent-ink: #061a21;
 }
-[data-theme="dark"][data-preset="grafito"],
-[data-theme="dark"] [data-preset="grafito"] {
+[data-theme="dark"][data-preset="grafito"]:where(:not([data-profile-accent="custom"])),
+[data-theme="dark"] [data-preset="grafito"]:where(:not([data-profile-accent="custom"])) {
   --accent: #d6d4cf;
   --accent-hover: #e8e6e1;
   --accent-soft: #2a2c30;
   --accent-soft-ink: #e3e1dc;
   --accent-ink: #151619;
 }
-[data-theme="dark"][data-preset="ciruela"],
-[data-theme="dark"] [data-preset="ciruela"] {
+[data-theme="dark"][data-preset="ciruela"]:where(:not([data-profile-accent="custom"])),
+[data-theme="dark"] [data-preset="ciruela"]:where(:not([data-profile-accent="custom"])) {
   --accent: #e59ac3;
   --accent-hover: #eeb3d3;
   --accent-soft: #331a28;

@@ -48,9 +48,13 @@ export function accentPalette(color: string, dark: boolean) {
   }
   const ink = contrastingInk(accent);
   const hover = mix(accent, ink === '#ffffff' ? '#000000' : '#ffffff', 0.12);
-  // Fondo pastel de iconos/tiles: optimizado para el texto secundario y el texto normal del tema.
+  // El fondo y la tinta de los iconos conservan el tono de acento.
   const soft = mix(surface, accent, 0.12);
-  return { accent, ink, hover, soft, softInk: contrastingInk(soft) };
+  let softInk = accent;
+  for (let i = 1; i <= 100 && colorContrast(softInk, soft) < 4.5; i++) {
+    softInk = mix(accent, target, i / 100);
+  }
+  return { accent, ink, hover, soft, softInk };
 }
 
 function option<T extends string>(list: readonly T[], value: unknown): T | undefined {

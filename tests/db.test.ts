@@ -436,6 +436,7 @@ test('apariencia avanzada: guarda, renderiza, restaura y valida opciones en perf
   assert.deepEqual(update.json().theme, theme);
   const page = await app.inject('/perfil-apariencia');
   assert.equal(page.statusCode, 200);
+  assert.match(page.body, /class="pf-page"[^>]*data-theme="dark"[^>]*data-profile-accent="custom"/);
   assert.match(page.body, /data-profile-layout="centered"/);
   assert.match(page.body, /data-profile-links="minimal"/);
   assert.match(page.body, /--pf-canvas:#172c42/);

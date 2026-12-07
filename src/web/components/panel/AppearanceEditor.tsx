@@ -82,6 +82,16 @@ export default function AppearanceEditor({
   const [template, setTemplate] = useState<TemplateId>(profile.template);
   const [savedTemplate, setSavedTemplate] = useState<TemplateId>(profile.template);
   const [editorMode, setEditorMode] = useState<'simple' | 'advanced'>('simple');
+  const [previewOnly, setPreviewOnly] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<'mobile' | 'desktop'>('mobile');
+  const switchPreview = (only: boolean) => {
+    setPreviewOnly(only);
+    requestAnimationFrame(() => {
+      const toolbar = document.getElementById('appearance-workspace-toolbar');
+      toolbar?.scrollIntoView({ block: 'start' });
+      toolbar?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    });
+  };
   const [cover, setCover] = useState(profile.cover ?? null);
   const [backgroundImage, setBackgroundImage] = useState(profile.backgroundImage ?? null);
   const [mediaBusy, setMediaBusy] = useState(false);
@@ -159,8 +169,40 @@ export default function AppearanceEditor({
   };
 
   return (
-    <div className="pn-split">
-      <form className="stack" style={{ ['--stack-gap' as string]: 'var(--space-6)' }} onSubmit={onSubmit}>
+    <div className="ap-workspace" data-preview-only={previewOnly || undefined}>
+      <div id="appearance-workspace-toolbar" className="ap-workspace__toolbar">
+        <div className="pn-seg" role="group" aria-label={t('panel.apariencia.workspace.label')}>
+          <button
+            type="button"
+            aria-controls="appearance-controls"
+            aria-pressed={!previewOnly}
+            onClick={() => switchPreview(false)}
+          >
+            <Icon name="pencil" />
+            {t('panel.apariencia.workspace.edit')}
+          </button>
+          <button
+            type="button"
+            aria-controls="appearance-preview"
+            aria-pressed={previewOnly}
+            onClick={() => switchPreview(true)}
+          >
+            <Icon name="eye" />
+            {t('panel.apariencia.workspace.expand')}
+          </button>
+        </div>
+        {dirty && (
+          <span className="small muted" aria-live="polite">
+            {t('panel.common.unsaved')}
+          </span>
+        )}
+      </div>
+      <form
+        id="appearance-controls"
+        className="stack ap-workspace__form"
+        style={{ ['--stack-gap' as string]: 'var(--space-6)' }}
+        onSubmit={onSubmit}
+      >
         <div className="card stack">
           <div className="row" aria-label={t('panel.apariencia.editorMode')}>
             {(['simple', 'advanced'] as const).map((mode) => (
@@ -176,9 +218,10 @@ export default function AppearanceEditor({
             ))}
           </div>
           <p className="small muted">{t(`panel.apariencia.${editorMode}Hint`)}</p>
-          <a className="small" href="#appearance-preview">
+          <button className="btn btn--ghost btn--sm ap-preview-jump" type="button" onClick={() => switchPreview(true)}>
+            <Icon name="eye" />
             {t('panel.apariencia.jumpPreview')}
-          </a>
+          </button>
         </div>
         {editorMode === 'simple' ? (
           <>
@@ -467,16 +510,48 @@ export default function AppearanceEditor({
         />
       </form>
 
-      <aside id="appearance-preview" className="pn-split__aside" aria-label={t('panel.common.preview')}>
-        <p className="eyebrow" style={{ marginBottom: 'var(--space-3)' }}>
-          {t('panel.common.preview')}
-        </p>
-        <div className="pn-preview-frame">
-          <ProfilePreview
-            data={{ ...profile, theme, template, cover, backgroundImage }}
-            label={t('panel.common.previewOf', { name: profile.displayName })}
-          />
+      <aside id="appearance-preview" className="ap-workspace__preview" aria-label={t('panel.common.preview')}>
+        <div className="ap-preview-toolbar">
+          <p className="eyebrow">{t('panel.common.preview')}</p>
+          <div className="pn-seg" role="group" aria-label={t('panel.apariencia.workspace.device')}>
+            <button type="button" aria-pressed={previewDevice === 'mobile'} onClick={() => setPreviewDevice('mobile')}>
+              <Icon name="smartphone" />
+              {t('panel.apariencia.workspace.mobile')}
+            </button>
+            <button
+              type="button"
+              aria-pressed={previewDevice === 'desktop'}
+              onClick={() => setPreviewDevice('desktop')}
+            >
+              <Icon name="monitor" />
+              {t('panel.apariencia.workspace.desktop')}
+            </button>
+          </div>
         </div>
+        {!previewOnly && <p className="small muted ap-preview-hint">{t('panel.apariencia.workspace.hint')}</p>}
+        <div className="ap-preview-stage" data-device={previewDevice}>
+          <div className="ap-preview-device">
+            <ProfilePreview
+              data={{ ...profile, theme, template, cover, backgroundImage }}
+              label={t('panel.common.previewOf', { name: profile.displayName })}
+            />
+          </div>
+        </div>
+        {previewOnly && (
+          <div className="ap-preview-back">
+            <button type="button" className="btn" onClick={() => switchPreview(false)}>
+              {t('panel.apariencia.workspace.edit')}
+            </button>
+            <button
+              type="submit"
+              form="appearance-controls"
+              disabled={!dirty || saving || cssInvalid}
+              className="btn btn--primary"
+            >
+              {t(saving ? 'common.actions.saving' : 'common.actions.save')}
+            </button>
+          </div>
+        )}
       </aside>
     </div>
   );

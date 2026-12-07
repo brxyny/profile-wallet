@@ -6,6 +6,8 @@
 
 Open **Appearance** at `/panel/apariencia`. Both editing modes share the web profile preview. Switching modes keeps your advanced settings.
 
+On wide screens, edit and preview side by side. On narrower screens, switch between **Edit** and **Expanded preview** to review your draft without losing changes. Choose a mobile canvas up to 390 px wide or a desktop canvas up to 64 rem, depending on the available space. The preview uses the public profile's responsive layout, including the avatar, contact buttons, and footer. Custom accent colors take precedence over the preset in light and dark modes.
+
 - **Simple** lets you choose a template, color theme, light or dark mode or the visitor's system setting, and avatar shape.
 - **Advanced** adds custom colors, backgrounds, layout, heading fonts, corners, card and link styles, a cover image, a background image, and icons from the built-in catalog.
 - **Experimental CSS** supports `.pf-card` (`border-radius`, `padding`), `.pf-name` (`font-size`, `font-weight`), `.pf-link` (`border-radius`, `min-height`), `.pf-links` (`gap`), and `.pf-avatar` (`border-radius`). It accepts pixel values within defined ranges and font weights from 400 to 800 in steps of 100. Both client and server validate each declaration and convert it to a design variable.
@@ -29,6 +31,8 @@ Back up PostgreSQL and run `npm run db:migrate` before starting the updated app.
 ## Español
 
 Abre **Apariencia** en `/panel/apariencia`. Ambos modos de edición comparten la vista previa del perfil web. Cambiar de modo conserva los ajustes avanzados.
+
+En pantallas anchas, puedes editar y ver el perfil lado a lado. En pantallas estrechas, alterna entre **Editar** y **Vista previa ampliada** para revisar tu borrador sin perder cambios. Elige un lienzo móvil de hasta 390 px o uno de escritorio de hasta 64 rem, según el espacio disponible. La vista previa comparte la distribución adaptable del perfil público, incluidos el avatar, los botones de contacto y el pie de página. El acento personalizado tiene prioridad sobre el tema base en los modos claro y oscuro.
 
 - **Simple** permite elegir la plantilla, el tema de color, el modo claro, oscuro o automático según el dispositivo del visitante, y la forma del avatar.
 - **Avanzado** añade colores personalizados, fondos, distribución, tipografía de títulos, bordes, estilos de tarjeta y enlaces, imagen de portada, imagen de fondo e iconos del catálogo integrado.

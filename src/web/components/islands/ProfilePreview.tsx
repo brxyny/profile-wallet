@@ -75,15 +75,11 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                   className={`pf-avatar pf-avatar--${data.theme.avatarShape}`}
                   src={data.avatarUrl}
                   alt=""
-                  width={80}
-                  height={80}
-                  style={{ ['--size' as string]: '80px' }}
+                  width={96}
+                  height={96}
                 />
               ) : (
-                <span
-                  className={`pf-avatar pf-avatar--initials pf-avatar--${data.theme.avatarShape}`}
-                  style={{ ['--size' as string]: '80px' }}
-                >
+                <span className={`pf-avatar pf-avatar--initials pf-avatar--${data.theme.avatarShape}`}>
                   {initials(name)}
                 </span>
               )}
@@ -126,7 +122,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
               <ul className="pf-contact">
                 {data.showEmail && (
                   <li>
-                    <span className="btn btn--sm">
+                    <span className="pf-contact-item">
                       <Icon name="mail" />
                       {t('profile.actions.email')}
                     </span>
@@ -134,7 +130,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                 )}
                 {data.showPhone && (
                   <li>
-                    <span className="btn btn--sm">
+                    <span className="pf-contact-item">
                       <Icon name="phone" />
                       {t('profile.actions.call')}
                     </span>
@@ -142,7 +138,7 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
                 )}
                 {data.whatsapp && (
                   <li>
-                    <span className="btn btn--sm">
+                    <span className="pf-contact-item">
                       <Icon name="brand-whatsapp" />
                       {t('profile.actions.whatsapp')}
                     </span>
@@ -231,6 +227,18 @@ export function ProfilePreview({ data, label }: { data: PreviewData; label?: str
               </ul>
             </section>
           )}
+
+          <footer className="pf-foot">
+            <span className="btn btn--sm btn--ghost pf-preview-link">{t('profile.foot.createYours')}</span>
+            <nav>
+              <span className="pf-attrib pf-preview-link">{t('common.attribution')}</span>
+              <span className="pf-preview-link">{t('profile.foot.privacy')}</span>
+              <span className="btn btn--ghost btn--sm">
+                <Icon name="flag" />
+                {t('profile.report.link')}
+              </span>
+            </nav>
+          </footer>
         </div>
       </div>
     </div>

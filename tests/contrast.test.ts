@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { accentPalette } from '../src/modules/profiles/appearance.ts';
 
 // Normaliza comillas: el formateador puede usar ' o " en los selectores.
 const css = readFileSync(new URL('../src/web/styles/tokens.css', import.meta.url), 'utf8').replace(/"/g, "'");
@@ -57,6 +58,9 @@ for (const [name, theme] of [
       (s) => Number(s.split('=')[1]) < 4.5,
     );
     assert.deepEqual(fails, []);
+    const { soft, softInk } = accentPalette('#2a5fde', theme === dark);
+    assert.ok(ratio(softInk, soft) >= 4.5);
+    assert.doesNotMatch(softInk, /^#([0-9a-f]{2})\1\1$/);
   });
 }
 
@@ -64,7 +68,7 @@ test('contraste AA de los 6 temas del perfil (claro y oscuro)', () => {
   const fails: string[] = [];
   for (const m of css.matchAll(/^[^\n{]*\[data-preset='(\w+)'\][^{\n]*\{([^}]+)\}/gm)) {
     const vars = Object.fromEntries([...m[2]!.matchAll(HEX)].map((x) => [x[1]!, x[2]!]));
-    const isDark = m[0].includes("data-theme='dark'") || m[0].includes(':not(');
+    const isDark = m[0].includes("data-theme='dark'") || m[0].includes(':root:not(');
     const bg = isDark ? dark : light;
     const checks: [string, string, string][] = [
       ['accent-ink/accent', vars['accent-ink']!, vars.accent!],

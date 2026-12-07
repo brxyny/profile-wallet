@@ -30,7 +30,7 @@ const name = p.displayName;
 const appearance = profileAppearance(p.theme);
 const iconFor = (l: PublicLink) => customLinkIcon(p.theme, l.id) ?? linkIcon(l.kind, l.platform, l.url);
 ---
-<div class="pf-page" data-preset={p.theme.preset} {...appearance.attributes} data-profile-background-image={p.backgroundImage ? 'true' : undefined} style={appearance.style}>
+<div class="pf-page" data-preset={p.theme.preset} data-theme={p.theme.mode === 'auto' ? undefined : p.theme.mode} {...appearance.attributes} data-profile-background-image={p.backgroundImage ? 'true' : undefined} style={appearance.style}>
   {p.backgroundImage && <div class="pf-canvas-image" aria-hidden="true"><img src={p.backgroundImage} alt="" decoding="async" /></div>}
   <article class="pf" data-profile={p.slug} data-code={p.shortCode} data-demo={cfg.demoMode || example ? 'true' : undefined}>
     {

@@ -269,6 +269,15 @@
     "simpleHint": "Aplica una plantilla y un tema en pocos pasos.",
     "advancedHint": "Personaliza la composición, las imágenes, los iconos y el CSS de tu página.",
     "jumpPreview": "Ver vista previa",
+    "workspace": {
+      "label": "Vista del editor",
+      "edit": "Editar",
+      "expand": "Vista previa ampliada",
+      "device": "Dispositivo de vista previa",
+      "mobile": "Móvil",
+      "desktop": "Escritorio",
+      "hint": "Amplía la vista previa para revisar el perfil con más espacio. Los cambios se reflejan al instante."
+    },
     "customActive": "Tienes personalizaciones avanzadas activas. Cambiar de modo no las elimina.",
     "resetAdvanced": "Restablecer estilo avanzado",
     "fromTheme": "Usar tema",

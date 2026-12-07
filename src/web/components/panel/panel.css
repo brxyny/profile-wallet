@@ -104,8 +104,37 @@
 }
 .ap-color-row { align-items: center; }
 .ap-color { width: 66px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 3px; background: var(--surface); cursor: pointer; }
-#appearance-preview { scroll-margin-top: var(--space-8); }
-#appearance-preview .pn-preview-frame { max-width: 30rem; margin-inline: auto; }
+#appearance-preview { scroll-margin-top: var(--space-8); min-width: 0; }
+
+/* El editor de apariencia tiene su propio espacio adaptable; no utiliza el panel estrecho de Perfil. */
+.ap-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; min-width: 0; }
+.ap-workspace__toolbar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); scroll-margin-top: 4rem; }
+.ap-workspace__toolbar .pn-seg svg, .ap-preview-toolbar .pn-seg svg { width: 1rem; height: 1rem; flex: none; }
+.ap-workspace__form { min-width: 0; max-width: 48rem; width: 100%; margin-inline: auto; }
+.ap-workspace__preview { display: none; min-width: 0; }
+.ap-workspace[data-preview-only="true"] .ap-workspace__form { display: none; }
+.ap-workspace[data-preview-only="true"] .ap-workspace__preview { display: block; grid-column: 1 / -1; }
+.ap-preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
+.ap-preview-hint { margin: 0 0 var(--space-3); }
+.ap-preview-stage { display: grid; justify-items: center; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface-sunken); min-width: 0; }
+.ap-preview-device { width: min(100%, 390px); min-width: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); overflow: hidden; background: var(--paper); }
+.ap-preview-stage[data-device="desktop"] .ap-preview-device { width: min(100%, 64rem); }
+.ap-preview-device .pf-preview { border-radius: 0; }
+.ap-preview-device .pf-preview .pf-page { min-height: 44rem; }
+.ap-preview-stage[data-device="desktop"] .ap-preview-device .pf-preview .pf-page { min-height: 38rem; }
+.ap-preview-back { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.ap-preview-jump { justify-self: start; }
+/* Sólo se divide el lienzo cuando ambas columnas tienen espacio real. */
+@media (min-width: 75rem) {
+  .ap-workspace:not([data-preview-only="true"]) { grid-template-columns: minmax(19rem, 26rem) minmax(0, 1fr); }
+  .ap-workspace:not([data-preview-only="true"]) .ap-workspace__preview { display: block; position: sticky; top: var(--space-4); }
+}
+@media (max-width: 39.99rem) {
+  .ap-preview-stage { width: calc(100% + 2 * var(--space-4)); margin-inline: calc(-1 * var(--space-4)); padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .ap-preview-device, .ap-preview-stage[data-device="desktop"] .ap-preview-device { border: 0; border-radius: 0; }
+  .ap-workspace__toolbar .pn-seg { width: 100%; }
+  .ap-workspace__toolbar .pn-seg button { flex: 1 1 auto; justify-content: center; padding-inline: var(--space-2); }
+}
 
 /* Barra de acciones al pie de un formulario */
 .pn-actions {
