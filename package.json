@@ -21,12 +21,12 @@
     "wallet:sample": "node --env-file-if-exists=secrets/cloudflare/cloudflare.env --env-file-if-exists=.env scripts/wallet-sample.ts"
   },
   "dependencies": {
-    "@astrojs/node": "11.1.12",
+    "@astrojs/node": "11.2.1",
     "@astrojs/react": "7.1.1",
     "@fastify/static": "10.1.9",
     "@fontsource-variable/fraunces": "5.3.0",
     "@fortawesome/free-brands-svg-icons": "7.3.1",
-    "astro": "7.4.10",
+    "astro": "7.5.2",
     "aws4fetch": "1.0.20",
     "better-auth": "1.7.18",
     "drizzle-orm": "0.45.4",
@@ -54,5 +54,8 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "typescript": "6.0.2"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
   }
 }

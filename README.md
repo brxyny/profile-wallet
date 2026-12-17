@@ -1,14 +1,14 @@
 # Profile Wallet
 
-**Your professional card, always with you.** / **Tu tarjeta profesional, siempre contigo.**
+**Open-source digital business cards** / **Tarjetas de presentación digitales de código abierto**
 
 [English](#english) · [Español](#español) · [License / Licencia](LICENSE)
 
-**[Open the app / Abrir la aplicación](https://contact.polocreativo.com/)** · [Example card / Tarjeta de ejemplo](https://contact.polocreativo.com/ejemplo/ana-quispe)
+**[Open the app / Abrir la aplicación](https://contact.polocreativo.com/)** · [Example card / Tarjeta de ejemplo](https://contact.polocreativo.com/ejemplo/valentina-carranza)
 
 ## English
 
-Profile Wallet is an open-source, self-hostable digital business card and professional networking platform. It helps professionals, freelancers, students and event attendees introduce themselves and stay in touch, without requiring visitors to install an app or create an account.
+Profile Wallet is a self-hosted digital business card maker and contact-sharing platform. Create a personal profile, share it as a QR code, let visitors download your vCard, and add your card to Apple Wallet or Google Wallet when configured. Visitors can save your contact without installing an app or creating an account.
 
 ### How it works
 
@@ -25,11 +25,11 @@ Profile Wallet is an open-source, self-hostable digital business card and profes
 - Email-code login, optional Google OAuth and configurable visibility of contact information.
 - Apple Wallet and Google Wallet passes with optional profile photos, when independently configured.
 
-The original hosted instance is a free initiative by PoloCreativo: [contact.polocreativo.com](https://contact.polocreativo.com/). Anyone can explore the [fictional example profile](https://contact.polocreativo.com/ejemplo/ana-quispe) without registering.
+The original hosted instance is a free initiative by PoloCreativo. Anyone can explore the fictional profile without registering. [Live app](https://contact.polocreativo.com/) · [Example profile](https://contact.polocreativo.com/ejemplo/valentina-carranza)
 
 ## Español
 
-Profile Wallet es una plataforma de código abierto y autoalojable para crear tarjetas de presentación digitales y facilitar el networking profesional. Está pensada para profesionales, independientes, estudiantes y participantes de eventos que quieren presentarse y mantener el contacto de forma sencilla, sin obligar a los visitantes a instalar una aplicación o registrarse.
+Profile Wallet es una plataforma autoalojable para crear tarjetas de presentación digitales e intercambiar contactos. Crea tu perfil profesional, compártelo con un código QR, permite descargar tu vCard y añade tu tarjeta a Apple Wallet o Google Wallet cuando estén configurados. Quien recibe tu tarjeta puede guardar el contacto sin instalar una aplicación ni registrarse.
 
 ### Cómo funciona
 
@@ -46,7 +46,7 @@ Profile Wallet es una plataforma de código abierto y autoalojable para crear ta
 - Acceso con código por correo, Google OAuth opcional y configuración de la visibilidad de los datos de contacto.
 - Pases para Apple Wallet y Google Wallet con foto opcional y configuración independiente.
 
-La instancia original es una iniciativa gratuita de PoloCreativo: [contact.polocreativo.com](https://contact.polocreativo.com/). Cualquiera puede explorar el [perfil ficticio de ejemplo](https://contact.polocreativo.com/ejemplo/ana-quispe) sin registrarse.
+La instancia original es una iniciativa gratuita de PoloCreativo. Cualquiera puede explorar el perfil ficticio sin registrarse. [Aplicación](https://contact.polocreativo.com/) · [Tarjeta de ejemplo](https://contact.polocreativo.com/ejemplo/valentina-carranza)
 
 ## Installation / Instalación
 
@@ -84,9 +84,9 @@ Consulta la [guía de autohospedaje](docs/SELF_HOSTING.md) para conocer los requ
 
 ## Project status / Estado del proyecto
 
-This is a release candidate. Wallet pass issuance is implemented; automatic synchronization of installed passes, multilingual support, aggregate analytics and private follow-up reminders remain on the [roadmap](docs/ROADMAP.md).
+This edition can issue Wallet passes. The roadmap tracks automatic pass updates, multilingual support, aggregate analytics and private follow-up reminders. [Roadmap](docs/ROADMAP.md)
 
-Esta es una versión candidata a liberación. La emisión de pases Wallet está implementada; la sincronización automática de los pases instalados, los idiomas, las métricas agregadas y los recordatorios privados de seguimiento siguen en la [hoja de ruta](docs/ROADMAP.md).
+Esta edición permite emitir pases Wallet. La hoja de ruta recoge las actualizaciones automáticas de pases, los idiomas, las métricas agregadas y los recordatorios privados de seguimiento. [Hoja de ruta](docs/ROADMAP.md)
 
 ## Contributing / Contribuir
 
@@ -111,3 +111,5 @@ Profile Wallet is licensed under [GNU AGPL-3.0-only](LICENSE). You can run and a
 Profile Wallet se distribuye bajo la licencia [GNU AGPL-3.0-only](LICENSE). Puedes instalar y adaptar tu propia instancia conforme a sus términos.
 
 [Brand icon attribution / Atribución de iconos de marca](docs/18-personalizacion.md#icon-attribution--atribución-de-iconos)
+
+Fraunces is distributed under the SIL Open Font License 1.1. / Fraunces se distribuye bajo SIL Open Font License 1.1. [License / Licencia de Fraunces](https://github.com/undercasetype/Fraunces/blob/master/OFL.txt)

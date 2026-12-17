@@ -20,7 +20,7 @@ Run `npm run db:up`, `npm run db:migrate`, `npm run build` and `npm start`. The 
 
 ## Optional Wallet providers
 
-Each installation needs its own Apple developer enrollment, Pass Type ID, Team ID, pass certificate and private key. Configure `APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID`, `APPLE_PASS_CERT_FILE` and `APPLE_PASS_KEY_FILE`; only the public Apple root and intermediate certificates are bundled.
+Each installation needs its own Apple developer enrollment, Pass Type ID, Team ID, pass certificate and private key. Configure `APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID`, `APPLE_PASS_CERT_FILE` and `APPLE_PASS_KEY_FILE`. The bundled Apple Inc. Root and Worldwide Developer Relations G4 certificates are public trust certificates distributed by Apple. [Apple PKI](https://www.apple.com/certificateauthority/)
 
 For Google, create your own issuer and service account, enable the API, grant the issuer permission and configure `GOOGLE_WALLET_ISSUER_ID` and `GOOGLE_WALLET_SERVICE_ACCOUNT_FILE`. Request publishing access from Google as needed. Neither provider requires the original operator's identity or secrets.
 
